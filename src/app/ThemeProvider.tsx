@@ -3,9 +3,9 @@ import { ThemeContext, type Theme } from './theme-context';
 
 const STORAGE_KEY = 'stackscape-theme';
 
-/** Read the theme index.html already applied before React loaded. */
+/** Read the theme index.html already applied before React loaded (light unless you chose dark). */
 function initialTheme(): Theme {
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

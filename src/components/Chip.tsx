@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 
+// Filled pills, tinted with their colour (like tags on the pastel cards).
 const TONES = {
-  neutral: 'border-border text-muted',
-  accent: 'border-accent/40 text-accent',
-  mint: 'border-accent-2/40 text-accent-2',
-  amber: 'border-warn/40 text-warn',
+  neutral: 'bg-surface text-muted',
+  accent: 'bg-accent/12 text-accent',
+  mint: 'bg-accent-2/12 text-accent-2',
+  amber: 'bg-warn/12 text-warn',
 } as const;
 
 export function Chip({
@@ -16,7 +17,7 @@ export function Chip({
 }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-xs ${TONES[tone]}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-xs ${TONES[tone]}`}
     >
       {children}
     </span>

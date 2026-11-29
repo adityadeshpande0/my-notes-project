@@ -1,9 +1,15 @@
 import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { Bento } from '../components/Bento';
+import { Card } from '../components/Card';
+import { ExploreCard } from '../components/ExploreCard';
+import { PinnedNote } from '../components/PinnedNote';
+import type { Tone } from '../components/tones';
 import { topics } from '../lib/content';
+import { allOutlines } from '../lib/curriculum';
 import { useReveal } from '../lib/hooks';
 import { topicsForTrack } from '../lib/topics';
-import { TRACK_IDS } from '../lib/types';
+import { TRACK_IDS, TRACKS } from '../lib/types';
 import { ContentsIndex } from './home/ContentsIndex';
 import { HeroDemo } from './home/HeroDemo';
 import { NoteAnatomy } from './home/NoteAnatomy';
@@ -13,6 +19,11 @@ const firstNote = TRACK_IDS.map((track) => topicsForTrack(topics, track)[0]).fin
 // Long titles like "From Code to Electrons: How Your Program Really Runs" get shortened for the button.
 const firstNoteLabel = firstNote?.title.split(':')[0];
 
+// Totals across every collection, for the lime tile in the hero.
+const OUTLINES = allOutlines(topics);
+const WRITTEN = OUTLINES.reduce((n, o) => n + o.written, 0);
+const PLANNED = OUTLINES.reduce((n, o) => n + o.total, 0) - WRITTEN;
+
 /** Readers this is built for, each with a concrete first note. */
 const READERS = [
   {
@@ -21,6 +32,8 @@ const READERS = [
     help: 'Start with the language itself: what JavaScript is, and how one call stack keeps a page responsive.',
     to: '/javascript/what-is-javascript',
     cta: 'JavaScript Basics',
+    tone: 'peach',
+    tags: ['Call stack', 'Event loop', 'Playground'],
   },
   {
     who: 'You have a coding interview coming',
@@ -28,6 +41,8 @@ const READERS = [
     help: 'Every algorithm here runs one comparison at a time, so you can trace it before you have to explain it.',
     to: '/dsa/arrays-and-big-o',
     cta: 'Arrays and Big-O',
+    tone: 'blue',
+    tags: ['Big-O', 'Sorting', 'Tracing'],
   },
   {
     who: 'You write code, but the machine is a black box',
@@ -35,8 +50,10 @@ const READERS = [
     help: 'Follow one line of code down through the compiler, the CPU and logic gates to electrons.',
     to: '/fundamentals/from-code-to-electrons',
     cta: 'From Code to Electrons',
+    tone: 'lilac',
+    tags: ['Compilers', 'CPU', 'Logic gates'],
   },
-];
+] satisfies { tone: Tone; tags: string[]; [k: string]: unknown }[];
 
 /** The practical facts, stated plainly. */
 const SPECS: [string, string][] = [
@@ -82,81 +99,147 @@ export function HomePage() {
 
   return (
     <div ref={pageRef} className="space-y-24 sm:space-y-32">
-      {/* ── Hero ─────────────────────────────────────────────── */}
-      <Spotlight className="grid items-center gap-12 lg:grid-cols-[1fr_minmax(0,32rem)] lg:gap-16 xl:grid-cols-[1fr_minmax(0,36rem)] xl:gap-24">
-        <div>
-          <p className="stagger font-mono text-sm text-muted" style={order(0)}>
-            a visual notebook for <span className="text-text">how computers work</span>,{' '}
-            <span className="text-text">JavaScript</span>, <span className="text-text">DSA</span>{' '}
-            and <span className="text-text">React</span>
-          </p>
-
-          {/* Each word is its own span so they can rise in one after another. */}
-          <h1 className="mt-5 text-[2.6rem] leading-[1.05] tracking-tight sm:text-6xl lg:text-[4.25rem] xl:text-[5rem]">
-            <Word i={1}>Notes</Word> <Word i={2}>you</Word> <Word i={3}>can</Word>{' '}
-            <Word i={4}>press</Word>{' '}
-            <span
-              style={order(5)}
-              className="key-pop inline-flex translate-y-[-0.08em] items-center gap-[0.25em] rounded-[0.22em] border border-b-[0.09em] border-border bg-elevated px-[0.3em] py-[0.02em] align-middle text-[0.62em] font-semibold text-accent-2"
+      {/* ── Hero: headline, then a bento of bold tiles ───────── */}
+      <section aria-labelledby="hero-heading" className="relative">
+        <div className="relative grid gap-x-12 gap-y-6 lg:grid-cols-12 lg:items-end">
+          <HandArrow />
+          <div className="lg:col-span-7">
+            <p
+              className="stagger inline-flex rounded-full bg-elevated px-3 py-1 font-mono text-xs text-muted shadow-paper"
+              style={order(0)}
             >
-              <svg viewBox="0 0 24 24" className="size-[0.7em]" aria-hidden="true">
-                <path d="M7 4.5v15l12.5-7.5z" fill="currentColor" />
-              </svg>
-              play
-            </span>{' '}
-            <Word i={6}>on.</Word>
-          </h1>
-
-          <p
-            style={order(6)}
-            className="stagger mt-7 max-w-[34rem] text-lg leading-relaxed text-muted"
-          >
-            Stackscape explains programming with visuals you can run, pause and step through. You
-            watch an algorithm make each decision, see which line of code made it, then check
-            yourself. The idea clicks first. The code makes sense after.
-          </p>
-
-          <div
-            style={order(7)}
-            className="stagger mt-9 flex flex-wrap items-center gap-x-6 gap-y-4"
-          >
-            {firstNote && (
-              <Link
-                to={`/${firstNote.track}/${firstNote.slug}`}
-                className="group inline-flex items-center gap-2 rounded-btn bg-text px-5 py-3 font-medium text-bg transition-opacity hover:opacity-90"
+              a visual notebook for code
+            </p>
+            {/* Each word is its own span so they can rise in one after another. */}
+            <h1
+              id="hero-heading"
+              className="mt-5 text-[2.6rem] leading-[1.04] font-semibold tracking-tight sm:text-6xl lg:text-[4.25rem] xl:text-[5rem]"
+            >
+              <Word i={1}>Notes</Word> <Word i={2}>you</Word> <Word i={3}>can</Word>{' '}
+              <Word i={4}>press</Word>{' '}
+              <span
+                style={order(5)}
+                className="key-pop inline-flex translate-y-[-0.08em] items-center gap-[0.25em] rounded-full bg-lime px-[0.4em] py-[0.04em] align-middle text-[0.62em] font-semibold text-on-lime"
               >
-                Start with {firstNoteLabel}
-                <span
-                  className="transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                >
-                  →
-                </span>
-              </Link>
-            )}
-            <a
-              href="#how-it-works"
-              className="font-medium text-muted underline-offset-4 hover:text-text hover:underline"
-            >
-              How it works
-            </a>
+                <svg viewBox="0 0 24 24" className="size-[0.7em]" aria-hidden="true">
+                  <path d="M7 4.5v15l12.5-7.5z" fill="currentColor" />
+                </svg>
+                play
+              </span>{' '}
+              <Word i={6}>on.</Word>
+            </h1>
           </div>
 
-          <p style={order(8)} className="stagger mt-10 font-mono text-xs text-muted">
-            free · no sign-up · works on any screen
-          </p>
+          <div className="lg:col-span-5 lg:pb-3">
+            <p
+              style={order(6)}
+              className="stagger max-w-[32rem] text-lg leading-relaxed text-muted"
+            >
+              Visual notes on how computers work, JavaScript, DSA and React. Run each idea, pause
+              it, step through it, then check yourself.
+            </p>
+            <div
+              style={order(7)}
+              className="stagger mt-7 flex flex-wrap items-center gap-x-6 gap-y-4"
+            >
+              {firstNote && (
+                <PrimaryLink to={`/${firstNote.track}/${firstNote.slug}`}>
+                  Start with {firstNoteLabel}
+                </PrimaryLink>
+              )}
+              <a
+                href="#how-it-works"
+                className="font-medium text-muted underline-offset-4 hover:text-text hover:underline"
+              >
+                How it works
+              </a>
+            </div>
+          </div>
         </div>
 
-        <div style={order(4)} className="stagger-pop relative">
-          <Annotation />
-          <HeroDemo />
+        <div className="relative mt-10 grid gap-4 lg:mt-16 lg:grid-cols-12 lg:gap-5">
+          <Bento
+            tone="accent"
+            swirl
+            style={order(4)}
+            className="stagger-pop lg:col-span-7 lg:row-span-2"
+          >
+            <div>
+              <ul className="flex flex-wrap gap-2 text-sm">
+                <li className="rounded-full bg-on-accent px-3 py-1 text-accent">Live demo</li>
+                <li className="rounded-full bg-on-accent px-3 py-1 text-accent">
+                  Space pauses, arrows step
+                </li>
+              </ul>
+              <h2 className="mt-6 max-w-[28rem] text-3xl leading-tight sm:text-4xl">
+                Watch bubble sort decide, one comparison at a time
+              </h2>
+              <div className="mt-7 text-text">
+                <HeroDemo />
+              </div>
+            </div>
+          </Bento>
+
+          <Bento tone="lime" style={order(8)} className="stagger lg:col-span-5">
+            <div className="flex h-full flex-col gap-6">
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+                <p className="font-heading text-7xl leading-none font-semibold tracking-tight sm:text-8xl">
+                  {WRITTEN}
+                </p>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xl font-semibold">notes ready to read</p>
+                  <p className="mt-1 text-on-lime/70">{PLANNED} more on the way, all free.</p>
+                </div>
+              </div>
+              {/* How far along each collection is: a thin bar per collection. */}
+              <ul className="mt-auto space-y-2.5 text-sm">
+                {OUTLINES.map((o) => (
+                  <li key={o.track}>
+                    <a href="#contents" className="group block">
+                      <span className="flex justify-between gap-4">
+                        <span className="font-medium group-hover:underline">
+                          {TRACKS[o.track].name}
+                        </span>
+                        <span className="font-mono text-xs text-on-lime/70">
+                          {o.written}/{o.total}
+                        </span>
+                      </span>
+                      <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-on-lime/15">
+                        <span
+                          className="block h-full rounded-full bg-on-lime"
+                          style={{ width: `${(o.written / Math.max(o.total, 1)) * 100}%` }}
+                        />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Bento>
+
+          <Bento tone="ink" style={order(9)} className="stagger lg:col-span-5">
+            <figure className="flex h-full flex-col">
+              <svg viewBox="0 0 48 36" className="h-8 w-11 opacity-40" aria-hidden="true">
+                <path
+                  d="M0 36V20C0 8 6 1 18 0v8c-6 1-9 5-9 12h9v16H0zm28 0V20c0-12 6-19 18-20v8c-6 1-9 5-9 12h9v16H28z"
+                  fill="currentColor"
+                />
+              </svg>
+              <blockquote className="mt-4 text-xl leading-snug sm:text-2xl">
+                The idea clicks first. The code makes sense after.
+              </blockquote>
+              <figcaption className="mt-auto pt-6 font-mono text-xs opacity-60">
+                the one rule every note follows
+              </figcaption>
+            </figure>
+          </Bento>
         </div>
-      </Spotlight>
+      </section>
 
       {/* ── How a note works ─────────────────────────────────── */}
       <Section
         id="how-it-works"
-        kicker="How it works"
+        kicker="how it works"
         title="Every note, the same four steps"
         intro="Learn the pattern once, and every topic after that reads the same way."
       >
@@ -165,44 +248,33 @@ export function HomePage() {
 
       {/* ── Who it helps ─────────────────────────────────────── */}
       <Section
-        kicker="Who it helps"
-        title="Pick the line that sounds like you"
+        kicker="who it helps"
+        title="Pick the card that sounds like you"
         intro="Each one has a place to start today."
       >
-        <ol className="border-t border-border">
+        <ul className="grid gap-6 md:grid-cols-3">
           {READERS.map((r, i) => (
-            <li key={r.who} data-reveal className="border-b border-border">
-              <Link
+            <li key={r.who} data-reveal>
+              <ExploreCard
+                tone={r.tone}
+                kicker={`0${i + 1}`}
+                title={r.who}
+                tags={r.tags}
                 to={r.to}
-                className="group grid gap-x-10 gap-y-3 py-7 transition-colors md:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1.1fr)_auto] md:items-baseline"
+                cta={`Start: ${r.cta}`}
               >
-                <span className="font-mono text-sm text-muted">0{i + 1}</span>
-                <span>
-                  <span className="block font-heading text-xl font-semibold group-hover:text-accent">
-                    {r.who}
-                  </span>
-                  <span className="mt-1.5 block text-muted">{r.need}</span>
-                </span>
-                <span className="leading-relaxed">{r.help}</span>
-                <span className="inline-flex items-center gap-2 font-mono text-sm whitespace-nowrap text-accent-2">
-                  {r.cta}
-                  <span
-                    className="transition-transform group-hover:translate-x-1"
-                    aria-hidden="true"
-                  >
-                    →
-                  </span>
-                </span>
-              </Link>
+                <p>{r.need}</p>
+                <p className="mt-3 text-text">{r.help}</p>
+              </ExploreCard>
             </li>
           ))}
-        </ol>
+        </ul>
       </Section>
 
       {/* ── Contents ─────────────────────────────────────────── */}
       <Section
         id="contents"
-        kicker="Learning paths"
+        kicker="learning paths"
         title="Collections"
         intro="Each collection is a learning path. Start at step 1 and move forward one topic at a time, or jump straight to whatever is confusing you this week."
       >
@@ -211,27 +283,25 @@ export function HomePage() {
 
       {/* ── Made for everyone ────────────────────────────────── */}
       <Section
-        kicker="Made for everyone"
+        kicker="made for everyone"
         title="The practical bits"
         intro="No catch. These are the promises every page is checked against before it ships."
       >
-        <dl className="grid border-t border-border sm:grid-cols-2 sm:gap-x-12">
+        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SPECS.map(([term, detail]) => (
-            <div
-              key={term}
-              data-reveal
-              className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 border-b border-border py-4"
-            >
-              <dt className="font-mono text-sm text-muted">{term}</dt>
-              <dd className="leading-snug">{detail}</dd>
+            <div key={term} data-reveal>
+              <Card className="h-full p-5">
+                <dt className="font-mono text-xs tracking-wide text-accent uppercase">{term}</dt>
+                <dd className="mt-2 leading-snug">{detail}</dd>
+              </Card>
             </div>
           ))}
         </dl>
       </Section>
 
       {/* ── Why this exists ──────────────────────────────────── */}
-      <Section kicker="Behind it" title="Why this exists">
-        <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
+      <Section kicker="behind it" title="Why this exists">
+        <div className="grid items-start gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-20">
           <div data-reveal className="max-w-[38rem] space-y-5 text-lg leading-relaxed">
             <p>
               Most explanations of bubble sort show you the finished code and a diagram of the
@@ -245,57 +315,42 @@ export function HomePage() {
             </p>
           </div>
 
-          <div>
-            <h3 className="mb-4 font-mono text-xs font-normal tracking-wide text-muted uppercase">
-              Notebook log
-            </h3>
-            <ol className="space-y-4 border-l border-border">
-              {LOG.map((entry, i) => (
-                <li key={i} data-reveal className="relative pl-5">
-                  <span
-                    aria-hidden="true"
-                    className={`log-dot absolute top-[0.55em] -left-[4.5px] size-2 rounded-full ${i === 0 ? 'bg-accent-2' : 'bg-border'}`}
-                  />
-                  <p className="font-mono text-xs text-muted">{entry.date}</p>
-                  <p className="mt-0.5 text-[0.95rem] leading-snug">{entry.text}</p>
-                </li>
-              ))}
-            </ol>
+          <div data-reveal className="pt-3">
+            <PinnedNote tone="sun" fastener="pin" tilt={1.5} title="Notebook log">
+              <ol className="mt-3 space-y-3.5 border-l border-note-sun-ink/30">
+                {LOG.map((entry, i) => (
+                  <li key={i} className="relative pl-4">
+                    <span
+                      aria-hidden="true"
+                      className={`log-dot absolute top-[0.55em] -left-[4.5px] size-2 rounded-full ${i === 0 ? 'bg-note-sun-ink' : 'bg-note-sun-ink/35'}`}
+                    />
+                    <p className="font-mono text-xs">{entry.date}</p>
+                    <p className="mt-0.5 text-[0.95rem] leading-snug text-text">{entry.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </PinnedNote>
           </div>
         </div>
       </Section>
 
       {/* ── Closing call to action ───────────────────────────── */}
-      <section
-        aria-labelledby="start-heading"
-        data-reveal
-        className="relative overflow-hidden rounded-card border border-border bg-elevated px-6 pt-14 pb-24 text-center shadow-glow sm:px-12 sm:pt-20 sm:pb-28"
-      >
-        <div
-          aria-hidden="true"
-          className="cta-bars absolute inset-x-0 bottom-0 flex h-16 items-end gap-1.5 px-6 opacity-60 sm:px-12"
-        >
-          {[3, 6, 2, 8, 5, 9, 4, 7, 1, 6, 3, 8, 5, 2, 7, 4, 9, 6].map((v, i) => (
-            <span
-              key={i}
-              style={{ height: `${v * 10}%`, '--i': i } as CSSProperties}
-              className="cta-bar flex-1 rounded-t-sm bg-accent/15"
-            />
-          ))}
-        </div>
-        <div className="relative">
-          <p className="font-mono text-sm text-accent-2">ten minutes is enough</p>
-          <h2 id="start-heading" className="mx-auto mt-3 max-w-[36rem] text-3xl sm:text-5xl">
+      <Bento tone="accent" swirl as="section" className="text-center sm:py-20">
+        <div data-reveal aria-labelledby="start-heading">
+          <p className="inline-flex rounded-full bg-lime px-3 py-1 font-mono text-xs text-on-lime">
+            ten minutes is enough
+          </p>
+          <h2 id="start-heading" className="mx-auto mt-5 max-w-[36rem] text-3xl sm:text-5xl">
             Pick the one thing that confused you this week.
           </h2>
-          <p className="mx-auto mt-5 max-w-[32rem] text-lg text-muted">
+          <p className="mx-auto mt-5 max-w-[32rem] text-lg opacity-80">
             Open its note, press play, and watch it happen one step at a time.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
             {firstNote && (
               <Link
                 to={`/${firstNote.track}/${firstNote.slug}`}
-                className="group inline-flex items-center gap-2 rounded-btn bg-text px-5 py-3 font-medium text-bg transition-opacity hover:opacity-90"
+                className="group inline-flex items-center gap-2 rounded-full bg-lime px-6 py-3 font-medium text-on-lime transition-transform hover:-translate-y-0.5"
               >
                 Start with {firstNoteLabel}
                 <span
@@ -308,51 +363,29 @@ export function HomePage() {
             )}
             <a
               href="#contents"
-              className="font-medium text-muted underline-offset-4 hover:text-text hover:underline"
+              className="font-medium underline-offset-4 opacity-85 hover:underline hover:opacity-100"
             >
               Browse the collections
             </a>
           </div>
         </div>
-      </section>
+      </Bento>
     </div>
   );
 }
 
-/**
- * The hero's background: the page's dot grid lights up in the accent colour
- * around your mouse pointer. The pointer position is written straight into two
- * CSS variables (no React state), so moving the mouse never re-renders anything.
- */
-function Spotlight({ className, children }: { className: string; children: ReactNode }) {
-  const ref = useRef<HTMLElement>(null);
-  const onPointerMove = (e: React.PointerEvent) => {
-    const el = ref.current;
-    if (!el || e.pointerType !== 'mouse') return;
-    const box = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - box.left}px`);
-    el.style.setProperty('--my', `${e.clientY - box.top}px`);
-    // The glowing dots must sit exactly on the page's own 22px dot grid, which
-    // starts at the top-left of the document. The dot layer starts 4rem above
-    // this section, so shift its pattern by its position on the page, modulo 22.
-    const dots = el.firstElementChild as HTMLElement | null;
-    if (dots) {
-      const r = dots.getBoundingClientRect();
-      const x = r.left + window.scrollX;
-      const y = r.top + window.scrollY;
-      el.style.setProperty('--bx', `${-(x % 22)}px`);
-      el.style.setProperty('--by', `${-(y % 22)}px`);
-    }
-  };
+/** The main call to action: a dark pill button (light in the dark theme). */
+function PrimaryLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <section
-      ref={ref}
-      onPointerMove={onPointerMove}
-      className={`hero-spotlight relative ${className}`}
+    <Link
+      to={to}
+      className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-medium text-on-ink transition-transform hover:-translate-y-0.5"
     >
-      <div aria-hidden="true" className="hero-spotlight-dots" />
       {children}
-    </section>
+      <span className="transition-transform group-hover:translate-x-0.5" aria-hidden="true">
+        →
+      </span>
+    </Link>
   );
 }
 
@@ -370,7 +403,7 @@ function Word({ i, children }: { i: number; children: ReactNode }) {
   );
 }
 
-/** A full-width rule with the heading and intro on the left, content on the right (on wide screens). */
+/** A section: a small "#tag" label, a big heading and an intro, then its content below. */
 function Section({
   id,
   kicker,
@@ -379,7 +412,7 @@ function Section({
   children,
 }: {
   id?: string;
-  /** A small label above the heading, e.g. "The idea". */
+  /** A small label above the heading, e.g. "how it works". */
   kicker?: string;
   title: string;
   intro?: string;
@@ -387,46 +420,36 @@ function Section({
 }) {
   const headingId = `${title.toLowerCase().replace(/\W+/g, '-')}-heading`;
   return (
-    <section
-      id={id}
-      aria-labelledby={headingId}
-      className="scroll-mt-24 border-t border-border pt-8"
-    >
-      <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
-        <div data-reveal className="lg:sticky lg:top-28 lg:self-start">
-          {kicker && (
-            <p className="mb-3 font-mono text-xs tracking-wide text-accent-2 uppercase">{kicker}</p>
-          )}
-          <h2 id={headingId} className="text-2xl sm:text-3xl">
-            {title}
-          </h2>
-          {intro && <p className="mt-3 max-w-[30rem] text-muted">{intro}</p>}
-        </div>
-        <div>{children}</div>
+    <section id={id} aria-labelledby={headingId} className="scroll-mt-24">
+      <div data-reveal className="mb-10 max-w-3xl sm:mb-14">
+        {kicker && (
+          <p className="mb-4 font-mono text-xs tracking-wider text-muted uppercase">#{kicker}</p>
+        )}
+        <h2 id={headingId} className="text-3xl font-semibold tracking-tight sm:text-5xl">
+          {title}
+        </h2>
+        {intro && <p className="mt-4 max-w-[40rem] text-lg text-muted">{intro}</p>}
       </div>
+      {children}
     </section>
   );
 }
 
-/** A hand-drawn style note pointing at the demo (wide screens only). */
-function Annotation() {
+/** A hand-drawn lime arrow from the headline down to the demo (wide screens only). */
+function HandArrow() {
   return (
-    <div
+    <svg
       aria-hidden="true"
-      className="pointer-events-none absolute -top-11 right-2 hidden items-end gap-1 font-mono text-xs text-muted lg:flex"
+      viewBox="0 0 220 110"
+      className="pointer-events-none absolute -bottom-[5.5rem] left-[42%] z-10 hidden h-24 w-52 text-lime lg:block"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <span className="mb-4">it&rsquo;s live. space pauses, arrows step</span>
-      <svg
-        viewBox="0 0 40 40"
-        className="size-9 text-muted"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      >
-        <path d="M4 10c14-2 24 6 26 22" />
-        <path d="M24 27l6 6 4-8" />
-      </svg>
-    </div>
+      <path d="M210 8c-40 2-60 30-30 40s10 40-60 30S40 70 20 96" />
+      <path d="M14 70l6 28 26-12" />
+    </svg>
   );
 }

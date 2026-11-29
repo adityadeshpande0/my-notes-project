@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { PinnedNote } from '../../components/PinnedNote';
+import type { Tone } from '../../components/tones';
+
+// One tape colour per step, like the notes on a board in the references.
+const STEP_TONES: Tone[] = ['peach', 'mint', 'sun', 'blue'];
+// Tilts alternate so the notes look pinned up by hand.
+const STEP_TILTS = [-1.5, 1.2, -1, 1.5];
 
 /**
- * "How a note works": four short steps on the left. On wide screens a sticky
+ * "How a note works": four short steps on the left, each a taped note. On wide screens a sticky
  * preview on the right changes as each step scrolls past the middle of the
  * screen. On phones each step simply shows its own preview underneath.
  */
@@ -66,16 +73,18 @@ export function NoteAnatomy() {
               data-reveal
               className="lg:flex lg:min-h-[42vh] lg:items-center"
             >
-              <div
-                className={`border-l-2 pl-6 transition-[border-color,opacity] duration-500 ${
-                  active === i ? 'border-accent-2' : 'border-border lg:opacity-45'
-                }`}
-              >
-                <p className="font-mono text-xs text-muted">
-                  {String(i + 1).padStart(2, '0')} / {String(PARTS.length).padStart(2, '0')}
-                </p>
-                <h3 className="mt-2 text-xl sm:text-2xl">{part.title}</h3>
-                <p className="mt-3 max-w-[34rem] leading-relaxed text-muted">{part.text}</p>
+              <div className="w-full pt-4 lg:max-w-[34rem]">
+                <PinnedNote
+                  tone={STEP_TONES[i]}
+                  fastener="tape"
+                  tilt={STEP_TILTS[i]}
+                  active={active === i}
+                  number={String(i + 1).padStart(2, '0')}
+                  title={part.title}
+                  className={active === i ? '' : 'lg:opacity-55'}
+                >
+                  {part.text}
+                </PinnedNote>
                 {/* Phones and tablets: the preview sits right under its step. */}
                 <div className="mt-6 lg:hidden" aria-hidden="true">
                   <Frame step={i}>
@@ -105,7 +114,7 @@ export function NoteAnatomy() {
 
 function Frame({ step, children }: { step: number; children: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-card border border-border bg-elevated shadow-glow">
+    <div className="overflow-hidden rounded-note border border-border/60 bg-elevated shadow-paper">
       <div className="flex items-center justify-between border-b border-border px-4 py-2.5 font-mono text-xs text-muted">
         <span>
           <span className="text-text">a-note</span>.mdx
