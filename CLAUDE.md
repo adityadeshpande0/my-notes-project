@@ -59,7 +59,10 @@ a `-ink` shade. Never hard-code hex values in components; in visualizers use `C.
 always paired with a label, icon, or shape. Fonts: Space Grotesk (headings), Inter (body),
 JetBrains Mono (code/data). Radius: `rounded-card` 18px, `rounded-btn` 12px, `rounded-note` 22px,
 `rounded-bento` 28px, chips and main buttons full. Shadows: `shadow-paper` / `shadow-paper-lift`
-(soft drop shadows), `shadow-glow` sparingly. Glass blur only on the visualizer control bar.
+(soft drop shadows), `shadow-glow` sparingly. Glass (`.glass`: frosted panel, with a solid fallback)
+only on a few large surfaces: the collection page header, its sticky module navigation, and the
+visualizer control bar. Never on repeated cards (blur is costly). Put `.glass-glows` (cheap gradient
+glows, `--glow-1` = collection ink) behind it inside an `isolate` wrapper so there's colour to frost.
 
 **Card system** (`src/components/`), a blend of two looks:
 - `Bento`: bold tiles (`accent` purple, `lime`, `ink`, `paper`) for highlights only: the home hero,

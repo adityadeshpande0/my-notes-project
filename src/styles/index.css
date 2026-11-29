@@ -56,6 +56,7 @@
   --paper: 0 1px 2px rgb(22 26 45 / 0.06), 0 16px 32px -16px rgb(22 26 45 / 0.22);
   --paper-lift: 0 2px 4px rgb(22 26 45 / 0.06), 0 24px 44px -18px rgb(22 26 45 / 0.3);
   --dot: rgb(20 26 43 / 0.06);
+  --glass-edge: rgb(255 255 255 / 0.75);
 }
 
 [data-theme='dark'] {
@@ -97,6 +98,7 @@
   --paper: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 16px 36px -16px rgb(0 0 0 / 0.7);
   --paper-lift: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 48px -18px rgb(0 0 0 / 0.8);
   --dot: rgb(255 255 255 / 0.05);
+  --glass-edge: rgb(255 255 255 / 0.09);
 }
 
 /* Expose the tokens to Tailwind: `bg-bg`, `text-muted`, `bg-note-peach`, `shadow-paper`... */
@@ -562,6 +564,59 @@ a.paper-note:hover,
     0 50%,
     3% 30%
   );
+}
+
+/* ---------------------------------------------------------------
+ * Glass (frosted panels). Used on a FEW large surfaces only: the
+ * collection header and the sticky module navigation. Blur is costly to
+ * draw, so never put it on repeated cards.
+ * ------------------------------------------------------------- */
+.glass {
+  background: color-mix(in srgb, var(--bg-elevated) 58%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--paper);
+}
+/* Browsers without blur get a plain solid panel, still readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--bg-elevated);
+  }
+}
+/* Soft colour glows for glass to sit on. Plain gradients (no blur filter),
+   so they cost almost nothing. Set --glow-1 to a collection's ink colour. */
+.glass-glows {
+  pointer-events: none;
+  /* Fade out at the bottom and both sides, so the glows never end in a hard
+     edge (two masks, kept only where both are opaque: "intersect"). */
+  -webkit-mask-image:
+    linear-gradient(to bottom, black 55%, transparent),
+    linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, black 55%, transparent),
+    linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-composite: intersect;
+  background:
+    radial-gradient(
+      38% 55% at 12% 25%,
+      color-mix(in srgb, var(--glow-1, var(--accent)) 45%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      32% 50% at 88% 18%,
+      color-mix(in srgb, var(--lime) 65%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 45% at 62% 70%,
+      color-mix(in srgb, var(--accent) 28%, transparent),
+      transparent 70%
+    );
+}
+[data-theme='dark'] .glass-glows {
+  opacity: 0.55;
 }
 
 /* Navbar mega-menu (app/nav/DesktopNav.tsx): drops in under the header. */
