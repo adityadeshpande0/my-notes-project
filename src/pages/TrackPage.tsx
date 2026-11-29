@@ -136,19 +136,26 @@ export function TrackPage({ track }: { track: Track }) {
           )}
         </div>
 
-        {/* Progress at a glance: a ring and three plain numbers. */}
-        <div className="flex items-center gap-6 rounded-note bg-elevated/70 p-5 sm:gap-8 sm:p-6">
+        {/* Progress at a glance: a ring with one number, and one plain sentence. */}
+        <div className="flex items-center gap-5 rounded-note border border-border/60 bg-elevated/80 p-5 sm:min-w-[22rem] sm:gap-6 sm:p-6">
           <ProgressRing read={readCount} total={ready.length} />
-          <dl className="space-y-1.5 text-sm">
+          <div className="min-w-0">
+            <p className="font-mono text-xs tracking-wider text-muted uppercase">Your progress</p>
+            <p className="mt-1.5 text-xl leading-snug font-semibold tabular-nums">
+              {readCount} of {ready.length} {ready.length === 1 ? 'step' : 'steps'} read
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              {outline.groups.length} modules ·{' '}
+              {ready.length === path.length
+                ? `all ${path.length} steps written`
+                : `${ready.length} of ${path.length} steps written`}
+            </p>
             {completed && (
-              <p className="mb-2 inline-block rounded-full bg-success/15 px-2.5 py-0.5 font-mono text-xs text-success">
+              <p className="mt-3 inline-block rounded-full bg-success/15 px-2.5 py-0.5 font-mono text-xs text-success">
                 ✓ Completed
               </p>
             )}
-            <Stat label="modules" value={outline.groups.length} />
-            <Stat label="steps" value={path.length} />
-            <Stat label="written" value={ready.length} />
-          </dl>
+          </div>
         </div>
       </header>
 
@@ -259,19 +266,10 @@ export function TrackPage({ track }: { track: Track }) {
   );
 }
 
-/** A label and a number, for the progress panel. */
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="flex items-baseline gap-2">
-      <dd className="w-7 text-right font-heading text-lg font-semibold">{value}</dd>
-      <dt className="text-muted">{label}</dt>
-    </div>
-  );
-}
-
 /**
  * Reading progress as a ring: a full circle track, and an arc for the share
- * you've read. The arc is one SVG circle whose dash length is the percentage.
+ * you've read, with the percentage in the middle. The arc is one SVG circle
+ * whose dash length is the percentage.
  */
 function ProgressRing({ read, total }: { read: number; total: number }) {
   const r = 42;
@@ -284,7 +282,9 @@ function ProgressRing({ read, total }: { read: number; total: number }) {
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={read}
-      className="relative size-28 shrink-0"
+      // The sentence beside the ring says "7 of 14 steps read"; this gives the same to screen readers.
+      aria-valuetext={`${read} of ${total} steps read`}
+      className="relative size-24 shrink-0"
     >
       <svg viewBox="0 0 100 100" className="size-full -rotate-90">
         <circle
@@ -292,25 +292,32 @@ function ProgressRing({ read, total }: { read: number; total: number }) {
           cy="50"
           r={r}
           fill="none"
-          strokeWidth="9"
-          style={{ stroke: 'var(--surface)' }}
+          strokeWidth="10"
+          style={{ stroke: 'var(--border)' }}
         />
-        <circle
-          cx="50"
-          cy="50"
-          r={r}
-          fill="none"
-          strokeWidth="9"
-          strokeLinecap="round"
-          strokeDasharray={`${share * circumference} ${circumference}`}
-          className="transition-[stroke-dasharray] duration-700"
-          style={{ stroke: 'var(--success)' }}
-        />
+        {/* Only draw the arc once something is read: a zero-length arc with round
+            ends would still show as a dot. */}
+        {share > 0 && (
+          <circle
+            cx="50"
+            cy="50"
+            r={r}
+            fill="none"
+            strokeWidth="10"
+            strokeLinecap="round"
+            strokeDasharray={`${share * circumference} ${circumference}`}
+            className="transition-[stroke-dasharray] duration-700"
+            style={{ stroke: 'var(--success)' }}
+          />
+        )}
       </svg>
-      <div className="absolute inset-0 grid place-content-center text-center leading-none">
-        <span className="font-heading text-3xl font-semibold">{read}</span>
-        <span className="mt-1 font-mono text-[0.65rem] text-muted">of {total} read</span>
-      </div>
+      {/* Just the percentage in the middle: one big, easy-to-read number. */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 grid place-items-center text-xl font-semibold tabular-nums"
+      >
+        {Math.round(share * 100)}%
+      </span>
     </div>
   );
 }
