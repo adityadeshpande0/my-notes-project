@@ -1,5 +1,5 @@
-import type { CSSProperties } from 'react';
 import { PinnedNote } from '../../components/PinnedNote';
+import { TreeMap } from '../../components/TreeMap';
 import { TONES, type Tone } from '../../components/tones';
 import type { PathStep } from '../../lib/curriculum';
 
@@ -24,11 +24,8 @@ export interface MapModule {
  *   ├── module 2 ── step, step, step
  *   └── …
  *
- * Three shapes of the same tree, picked by screen width (all in CSS):
- * - xl and up: top-down, modules side by side with their steps hanging below.
- * - md to xl: left to right, one row per module with its steps beside it.
- * - phones: a file tree, steps nested under each module. Click a step
- * to open its note; planned steps are dashed and can't be opened yet.
+ * The layout and lines come from <TreeMap>. Click a step to open its note;
+ * planned steps are dashed and can't be opened yet.
  */
 export function PathMap({
   title,
@@ -47,50 +44,31 @@ export function PathMap({
   const read = modules.reduce((n, m) => n + m.read, 0);
 
   return (
-    <div className="map-tree">
-      {/* The root of the tree: the collection itself. */}
-      <div className="w-full max-w-xs xl:mx-auto xl:max-w-sm">
+    <TreeMap
+      root={
         <PinnedNote tone={tone} fastener="tape" title={title}>
           <span className="text-sm">
             {modules.length} modules · {total} steps · {read} read
           </span>
         </PinnedNote>
-      </div>
-
-      {/*
-        The branches. On xl screens: one column per module under a horizontal
-        "bus" line. Below xl: one row per module along a vertical spine.
-        The lines are plain CSS borders (see .map-* in styles/index.css).
-      */}
-      <ol
-        className="map-branches mt-10 xl:grid xl:gap-3"
-        style={
-          {
-            gridTemplateColumns: `repeat(${modules.length}, minmax(0, 1fr))`,
-            '--n': modules.length, // the CSS uses this to start and end the bus line
-          } as CSSProperties
-        }
-      >
-        {modules.map((m, i) => (
-          <li key={m.id} className="map-branch">
-            <ModuleNote module={m} index={i} />
-            <ol className="map-leaves">
-              {m.steps.map((s, j) => (
-                <li key={s.slug} className="map-leaf">
-                  <StepNote
-                    step={s}
-                    tone={m.tone}
-                    tilt={j % 2 === 0 ? -1 : 1}
-                    read={isRead(s.slug)}
-                    upNext={s.slug === upNextSlug}
-                  />
-                </li>
-              ))}
-            </ol>
-          </li>
-        ))}
-      </ol>
-    </div>
+      }
+      branches={modules.map((m, i) => ({
+        key: m.id,
+        node: <ModuleNote module={m} index={i} />,
+        leaves: m.steps.map((s, j) => ({
+          key: s.slug,
+          node: (
+            <StepNote
+              step={s}
+              tone={m.tone}
+              tilt={j % 2 === 0 ? -1 : 1}
+              read={isRead(s.slug)}
+              upNext={s.slug === upNextSlug}
+            />
+          ),
+        })),
+      }))}
+    />
   );
 }
 

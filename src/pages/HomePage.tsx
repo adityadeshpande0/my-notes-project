@@ -4,7 +4,7 @@ import { Bento } from '../components/Bento';
 import { Card } from '../components/Card';
 import { ExploreCard } from '../components/ExploreCard';
 import { PinnedNote } from '../components/PinnedNote';
-import type { Tone } from '../components/tones';
+import { toneAt, type Tone } from '../components/tones';
 import { topics } from '../lib/content';
 import { allOutlines } from '../lib/curriculum';
 import { useReveal } from '../lib/hooks';
@@ -256,12 +256,7 @@ export function HomePage() {
       </Section>
 
       {/* ── Contents ─────────────────────────────────────────── */}
-      <Section
-        id="contents"
-        kicker="learning paths"
-        title="Collections"
-        intro="Each collection is a learning path. Start at step 1 and move forward one topic at a time, or jump straight to whatever is confusing you this week."
-      >
+      <Section id="contents" kicker="learning paths" title="Collections">
         <ContentsIndex />
       </Section>
 
@@ -285,36 +280,49 @@ export function HomePage() {
 
       {/* ── Why this exists ──────────────────────────────────── */}
       <Section kicker="behind it" title="Why this exists">
-        <div className="grid items-start gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-20">
-          <div data-reveal className="max-w-[38rem] space-y-5 text-lg leading-relaxed">
-            <p>
-              Most explanations of bubble sort show you the finished code and a diagram of the
-              result. What actually helps is watching the middle: which two values got compared, why
-              one moved, and what changed after.
-            </p>
-            <p className="text-muted">
-              That&rsquo;s what these notes are for. They&rsquo;re written while learning, so they
-              stay close to the questions a beginner really asks. When something here is wrong or
-              unclear, it gets rewritten.
-            </p>
-          </div>
+        {/* The two paragraphs side by side, so the section fills its width. */}
+        <div
+          data-reveal
+          className="grid max-w-6xl gap-x-12 gap-y-5 text-lg leading-relaxed md:grid-cols-2"
+        >
+          <p>
+            Most explanations of bubble sort show you the finished code and a diagram of the result.
+            What actually helps is watching the middle: which two values got compared, why one
+            moved, and what changed after.
+          </p>
+          <p className="text-muted">
+            That&rsquo;s what these notes are for. They&rsquo;re written while learning, so they
+            stay close to the questions a beginner really asks. When something here is wrong or
+            unclear, it gets rewritten.
+          </p>
+        </div>
 
-          <div data-reveal className="pt-3">
-            <PinnedNote tone="sun" fastener="pin" tilt={1.5} title="Notebook log">
-              <ol className="mt-3 space-y-3.5 border-l border-note-sun-ink/30">
-                {LOG.slice(0, LOG_SHOWN).map((entry, i) => (
-                  <li key={i} className="relative pl-4">
-                    <span
-                      aria-hidden="true"
-                      className={`log-dot absolute top-[0.55em] -left-[4.5px] size-2 rounded-full ${i === 0 ? 'bg-note-sun-ink' : 'bg-note-sun-ink/35'}`}
-                    />
-                    <p className="font-mono text-xs">{entry.date}</p>
-                    <p className="mt-0.5 text-[0.95rem] leading-snug text-text">{entry.text}</p>
-                  </li>
-                ))}
-              </ol>
-            </PinnedNote>
-          </div>
+        {/* The notebook log: small notes pinned along a dashed string, newest first. */}
+        <div data-reveal className="mt-14">
+          <h3 className="mb-7 font-mono text-xs font-normal tracking-wider text-muted uppercase">
+            Notebook log · newest first
+          </h3>
+          <ol className="relative grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4 lg:before:absolute lg:before:inset-x-6 lg:before:top-0 lg:before:border-t-2 lg:before:border-dashed lg:before:border-muted/35 lg:before:content-['']">
+            {LOG.slice(0, LOG_SHOWN).map((entry, i) => (
+              <li key={i}>
+                <PinnedNote
+                  size="sm"
+                  tone={toneAt(i + 4)}
+                  tilt={i % 2 === 0 ? -1.2 : 1}
+                  number={entry.date}
+                  badge={
+                    i === 0 ? (
+                      <span className="rounded-full bg-accent-2 px-1.5 py-px font-mono text-[0.65rem] text-bg">
+                        latest
+                      </span>
+                    ) : undefined
+                  }
+                  title={entry.text}
+                  className="h-full"
+                />
+              </li>
+            ))}
+          </ol>
         </div>
       </Section>
 

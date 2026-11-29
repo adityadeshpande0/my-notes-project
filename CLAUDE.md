@@ -72,10 +72,14 @@ glows, `--glow-1` = collection ink) behind it inside an `isolate` wrapper so the
 - `PinnedNote`: white frame + pastel panel + pin or tape, slightly tilted (straightens on hover or
   when `active`). For anything read in order: steps, modules, "what's next".
 - `ExploreCard`: pastel panel with title, text and tag pills, white footer link ("Explore →").
+- `TreeMap`: a tree of notes (root → branches → leaves) with dashed lines drawn in CSS (`.map-*`);
+  top-down from xl, rows from md, a file tree on phones. Used by the collection Map view and the home
+  page's collections map.
 - `tones.ts`: the pastel tones as full class names (`TONES`), `toneAt(i)`, and `TRACK_TONES` (each
   collection keeps one colour everywhere).
 
-Where they're used: home (bento hero, explore cards), collection pages (lime progress tile, modules
+Where they're used: home (bento hero, reader explore cards, collections as a `TreeMap`, notebook
+log as small pinned notes), collection pages (lime progress tile, modules
 in `toneAt(i)` colours, steps as pinned notes), note pages (title tile in the collection's colour,
 `Callout` as a taped sticky note, "what's next" as taped notes). Visualizer cards (`.viz`) are paper
 cards with pill buttons; module colours match between collection pages and menus.
