@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router';
 import type { OutlineGroup } from '../lib/curriculum';
 import { useReadingHistory } from '../lib/readingHistory';
+import { TONES, toneAt } from './tones';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -35,23 +36,30 @@ export function OutlineGroups({
     <div className={columns ? 'gap-4 sm:columns-2 xl:columns-3' : 'space-y-5'}>
       {groups.map((group, gi) => {
         const ready = group.entries.filter((e) => e.href).length;
+        // Each module keeps the same colour as on its collection page.
+        const t = TONES[toneAt(gi)];
         return (
           <section
             key={group.name}
             aria-label={group.name}
             className={
               columns
-                ? 'mb-4 break-inside-avoid rounded-card border border-border bg-bg/40 p-3'
+                ? 'mb-4 break-inside-avoid rounded-note bg-elevated p-2 shadow-paper'
                 : undefined
             }
           >
-            <div className="mb-1.5 flex items-baseline gap-2 px-2">
-              <span className="font-mono text-[0.7rem] text-accent-2">{pad(gi + 1)}</span>
-              <span className="min-w-0 flex-1 font-mono text-[0.7rem] tracking-wider text-muted uppercase">
+            {/* The module's header: a pastel strip in its colour. */}
+            <div className={`mb-1.5 flex items-center gap-2 rounded-[14px] px-3 py-2 ${t.panel}`}>
+              <span
+                className={`grid size-5 shrink-0 place-items-center rounded-full bg-elevated font-mono text-[0.65rem] ${t.ink}`}
+              >
+                {pad(gi + 1)}
+              </span>
+              <span className="min-w-0 flex-1 font-mono text-[0.7rem] tracking-wider text-text uppercase">
                 {group.name}
               </span>
               {columns && (
-                <span className="font-mono text-[0.7rem] text-muted tabular-nums">
+                <span className={`font-mono text-[0.7rem] tabular-nums ${t.ink}`}>
                   {ready}/{group.entries.length}
                 </span>
               )}

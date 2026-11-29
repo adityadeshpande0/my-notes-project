@@ -4,6 +4,7 @@ import { OutlineGroups } from '../../components/OutlineGroups';
 import { allOutlines } from '../../lib/curriculum';
 import { topics } from '../../lib/content';
 import { TRACKS, type Track } from '../../lib/types';
+import { TONES, TRACK_TONES } from '../../components/tones';
 
 const OUTLINES = allOutlines(topics);
 const OPEN_DELAY = 90; // ms: brushing past a menu item shouldn't open it
@@ -63,9 +64,10 @@ export function DesktopNav() {
     }
   };
 
+  // Navbar items are pills; the current one is a white paper pill.
   const item = (active: boolean) =>
-    `block rounded-btn px-3 py-1.5 transition-colors ${
-      active ? 'bg-surface text-text' : 'text-muted hover:text-text'
+    `block rounded-full px-3.5 py-1.5 transition-colors ${
+      active ? 'bg-elevated text-text shadow-paper' : 'text-muted hover:text-text'
     }`;
 
   return (
@@ -116,11 +118,16 @@ export function DesktopNav() {
               {isOpen && (
                 <div
                   id={panelId}
-                  className="mega-panel thin-scroll absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-b border-border bg-elevated shadow-glow"
+                  className="mega-panel thin-scroll absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-b border-border bg-bg shadow-paper-lift"
                 >
                   <div className="mx-auto grid max-w-[112rem] gap-10 px-5 py-8 whitespace-normal sm:px-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12 lg:px-12">
-                    <div className="lg:sticky lg:top-0 lg:self-start">
-                      <p className="font-mono text-xs tracking-wide text-accent-2 uppercase">
+                    {/* The collection itself, as a pastel card in its colour. */}
+                    <div
+                      className={`rounded-note p-6 lg:sticky lg:top-0 lg:self-start ${TONES[TRACK_TONES[track]].panel}`}
+                    >
+                      <p
+                        className={`font-mono text-xs tracking-wide uppercase ${TONES[TRACK_TONES[track]].ink}`}
+                      >
                         Collection · learning path
                       </p>
                       <p className="mt-2 font-heading text-2xl font-semibold">
@@ -138,9 +145,9 @@ export function DesktopNav() {
                           </span>
                           <span>{outline.written} ready</span>
                         </div>
-                        <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface">
+                        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-elevated">
                           <div
-                            className="h-full rounded-full bg-accent"
+                            className={`h-full rounded-full bg-current ${TONES[TRACK_TONES[track]].ink}`}
                             style={{
                               width: `${(outline.written / Math.max(outline.total, 1)) * 100}%`,
                             }}
@@ -151,7 +158,7 @@ export function DesktopNav() {
                       <Link
                         to={`/${track}`}
                         onClick={closeAfterNavigate}
-                        className="group mt-6 inline-flex items-center gap-2 rounded-btn bg-text px-4 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-90"
+                        className="group mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-on-ink transition-transform hover:-translate-y-0.5"
                       >
                         Open the learning path
                         <span
