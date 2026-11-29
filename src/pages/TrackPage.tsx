@@ -1,12 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { Bento } from '../components/Bento';
 import { LevelChip } from '../components/LevelChip';
 import { PinnedNote } from '../components/PinnedNote';
-import { TONES, toneAt, type Tone } from '../components/tones';
+import { TONES, TRACK_TONES, toneAt, type Tone } from '../components/tones';
 import { topics } from '../lib/content';
 import { outlineFor, pathFor, pathPosition, type PathStep } from '../lib/curriculum';
-import { useMediaQuery, useReveal } from '../lib/hooks';
+import { useActiveHeading, useMediaQuery, useReveal } from '../lib/hooks';
 import { useReadingHistory, wasVisited } from '../lib/readingHistory';
 import { track as trackEvent } from '../lib/analytics';
 import { snakeCell, type SnakeCell } from '../lib/snake';
@@ -15,8 +14,9 @@ import { TRACKS, type Track } from '../lib/types';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /**
- * A collection's page, drawn as a learning path: modules in order, and inside
- * each one numbered steps laid out as a snake (left → right, down, right → left…). Written steps are cards you can open;
+ * A collection's page, drawn as a learning path: a glass header with your
+ * progress, a sticky module list to jump around, and inside each module
+ * numbered steps laid out as a snake (left → right, down, right → left…). Written steps are cards you can open;
  * planned ones are marked "coming soon". Steps you've read get a tick, and the
  * step to read next is highlighted.
  */
@@ -30,10 +30,10 @@ export function TrackPage({ track }: { track: Track }) {
 
   // How many steps fit side by side. The path snakes across that many columns
   // and wraps; on a phone it's a single column, i.e. a plain vertical list.
+  // (The module list takes the left side on wide screens, so at most 3 columns.)
   const sm = useMediaQuery('(min-width: 640px)');
-  const lg = useMediaQuery('(min-width: 1024px)');
   const xl = useMediaQuery('(min-width: 1280px)');
-  const cols = xl ? 4 : lg ? 3 : sm ? 2 : 1;
+  const cols = xl ? 3 : sm ? 2 : 1;
 
   const ready = path.filter((s) => s.href);
   const readCount = ready.filter((s) => wasVisited(history, track, s.slug)).length;
@@ -60,25 +60,61 @@ export function TrackPage({ track }: { track: Track }) {
       : `Read again: ${lastStep!.title}`;
 
   const completed = readCount === path.length && ready.length === path.length;
+  const tone = TRACK_TONES[track];
+
+  // Per module: its steps, how many are written and how many you've read.
+  const modules = outline.groups.map((g, i) => {
+    const steps = path.filter((s) => s.group === g.name);
+    return {
+      id: `module-${i + 1}`,
+      name: g.name,
+      tone: toneAt(i),
+      steps,
+      written: steps.filter((s) => s.href).length,
+      read: steps.filter((s) => s.href && wasVisited(history, track, s.slug)).length,
+    };
+  });
+  // Which module you're looking at right now, for the sticky navigation.
+  const moduleIds = useMemo(() => modules.map((m) => m.id), [modules.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const activeModule = useActiveHeading(moduleIds, 180);
+
+  // Phones: keep the current module's pill in view in the sideways-scrolling strip.
+  // (We scroll only the strip, never the page.)
+  const stripRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const strip = stripRef.current;
+    const pill = strip?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!strip || !pill) return;
+    const target = pill.offsetLeft - (strip.clientWidth - pill.offsetWidth) / 2;
+    strip.scrollTo({ left: target, behavior: 'smooth' });
+  }, [activeModule]);
 
   return (
-    <div>
-      {/* ── Header: title and call to action, beside a lime progress tile ── */}
-      <header className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
-        <div className="lg:col-span-7">
+    // `isolate` starts a new stacking layer, so the -z-10 glows sit above the page background.
+    <div className="relative isolate">
+      {/* Soft colour glows behind the page, so the glass panels have something to frost. */}
+      <div
+        aria-hidden="true"
+        className="glass-glows absolute -inset-x-5 -top-24 -z-10 h-[34rem] sm:-inset-x-8 lg:-inset-x-12"
+        style={{ '--glow-1': `var(--note-${tone}-ink)` } as CSSProperties}
+      />
+
+      {/* ── Header: a glass panel with the title, the main action and your progress ── */}
+      <header className="glass grid gap-8 rounded-bento p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12">
+        <div>
           <p className="mb-4 font-mono text-xs tracking-wider text-muted uppercase">
             #collection · learning path
           </p>
           <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">{info.name}</h1>
           <p className="mt-4 max-w-[38rem] text-lg text-muted">{info.tagline}</p>
           {readCount === 0 && (
-            <p className="mt-3 max-w-[38rem] text-muted">
+            <p className="mt-2 max-w-[38rem] text-muted">
               Start at step 1 and go one step at a time; each builds on the last.
             </p>
           )}
 
           {target?.href && (
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link
                 to={target.href}
                 className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-medium text-on-ink transition-transform hover:-translate-y-0.5"
@@ -100,172 +136,182 @@ export function TrackPage({ track }: { track: Track }) {
           )}
         </div>
 
-        <Bento tone="lime" className="lg:col-span-5">
-          <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
-            <p className="font-heading text-7xl leading-none font-semibold tracking-tight">
-              {readCount > 0 ? readCount : ready.length}
-            </p>
-            <p className="pb-1 text-lg leading-snug font-semibold">
-              {readCount > 0 ? (
-                <>
-                  of {ready.length} {ready.length === 1 ? 'step' : 'steps'} read
-                  {completed && (
-                    <span className="ml-2 inline-block rounded-full bg-on-lime px-2.5 py-0.5 align-middle font-mono text-xs text-lime">
-                      ✓ Completed
-                    </span>
-                  )}
-                </>
-              ) : ready.length === 1 ? (
-                'step ready to read'
-              ) : (
-                'steps ready to read'
-              )}
-            </p>
-          </div>
-          <div
-            role="progressbar"
-            aria-label="Steps read"
-            aria-valuemin={0}
-            aria-valuemax={ready.length}
-            aria-valuenow={readCount}
-            className="mt-5 h-2 overflow-hidden rounded-full bg-on-lime/15"
-          >
-            <div
-              className="h-full rounded-full bg-on-lime transition-[width] duration-500"
-              style={{ width: `${(readCount / Math.max(ready.length, 1)) * 100}%` }}
-            />
-          </div>
-          <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs text-on-lime/75">
+        {/* Progress at a glance: a ring and three plain numbers. */}
+        <div className="flex items-center gap-6 rounded-note bg-elevated/70 p-5 sm:gap-8 sm:p-6">
+          <ProgressRing read={readCount} total={ready.length} />
+          <dl className="space-y-1.5 text-sm">
+            {completed && (
+              <p className="mb-2 inline-block rounded-full bg-success/15 px-2.5 py-0.5 font-mono text-xs text-success">
+                ✓ Completed
+              </p>
+            )}
             <Stat label="modules" value={outline.groups.length} />
             <Stat label="steps" value={path.length} />
             <Stat label="written" value={ready.length} />
           </dl>
-        </Bento>
+        </div>
       </header>
 
-      {/* ── Module map: one pill per module, to jump around ── */}
-      <nav aria-label="Modules" className="mt-10 mb-16 border-b border-border pb-10">
-        <ol className="flex flex-wrap gap-2.5">
-          {outline.groups.map((g, i) => {
-            const steps = path.filter((s) => s.group === g.name);
-            const written = steps.filter((s) => s.href).length;
-            const t = TONES[toneAt(i)];
-            return (
-              <li key={g.name}>
-                <a
-                  href={`#module-${i + 1}`}
-                  className={`flex items-center gap-2.5 rounded-full py-1.5 pr-3 pl-1.5 text-sm transition-transform hover:-translate-y-0.5 ${t.panel}`}
-                >
-                  <span
-                    className={`grid size-6 place-items-center rounded-full bg-elevated font-mono text-[0.7rem] ${t.ink}`}
-                  >
-                    {pad(i + 1)}
-                  </span>
-                  <span className="text-text">{g.name}</span>
-                  <StepPips
-                    steps={steps}
-                    tone={toneAt(i)}
-                    isRead={(slug) => wasVisited(history, track, slug)}
-                  />
-                  <span className="sr-only">
-                    , {written} of {steps.length} steps ready
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ol>
-        <div
-          aria-hidden="true"
-          className="mt-4 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[0.7rem] text-muted"
-        >
-          <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-3 rounded-full bg-success" /> read
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-3 rounded-full bg-muted" /> ready
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-3 rounded-full border border-dashed border-muted" /> coming
-            soon
-          </span>
-        </div>
+      {/* Phones and tablets: modules as a sticky glass strip under the navbar. */}
+      <nav
+        ref={stripRef}
+        aria-label="Modules"
+        className="glass thin-scroll sticky top-[3.8rem] z-30 -mx-5 mt-8 flex gap-2 overflow-x-auto rounded-none border-x-0 px-5 py-2.5 sm:-mx-8 sm:px-8 lg:hidden"
+      >
+        {modules.map((m, i) => (
+          <a
+            key={m.id}
+            href={`#${m.id}`}
+            aria-current={activeModule === m.id ? 'location' : undefined}
+            className={`flex shrink-0 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-sm whitespace-nowrap transition-colors ${
+              activeModule === m.id ? 'bg-ink text-on-ink' : 'bg-elevated/80 text-text'
+            }`}
+          >
+            <span
+              className={`grid size-6 place-items-center rounded-full font-mono text-[0.65rem] ${TONES[m.tone].panel} ${TONES[m.tone].ink}`}
+            >
+              {pad(i + 1)}
+            </span>
+            {m.name}
+          </a>
+        ))}
       </nav>
 
-      {/* ── The path ─────────────────────────────────────── */}
-      <div ref={listRef} className="space-y-20">
-        {outline.groups.map((g, gi) => {
-          const steps = path.filter((s) => s.group === g.name);
-          const tone = toneAt(gi);
-          return (
+      <div className="mt-8 grid gap-10 lg:mt-12 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]">
+        {/* Wide screens: a sticky glass list of modules beside the path. The one
+            you're reading is highlighted; each shows how many steps you've read. */}
+        <nav aria-label="Modules" className="hidden lg:block">
+          <div className="glass thin-scroll sticky top-24 max-h-[calc(100dvh-7.5rem)] overflow-y-auto rounded-note p-3">
+            <p className="px-2 pt-1 pb-2 font-mono text-xs tracking-wider text-muted uppercase">
+              Modules
+            </p>
+            <ol className="space-y-1">
+              {modules.map((m, i) => {
+                const isActive = activeModule === m.id;
+                const done = m.written > 0 && m.read === m.written;
+                return (
+                  <li key={m.id}>
+                    <a
+                      href={`#${m.id}`}
+                      aria-current={isActive ? 'location' : undefined}
+                      className={`flex items-center gap-3 rounded-btn px-2 py-2 text-[0.92rem] transition-colors ${
+                        isActive ? 'bg-elevated shadow-paper' : 'hover:bg-elevated/70'
+                      }`}
+                    >
+                      <span
+                        className={`grid size-7 shrink-0 place-items-center rounded-full font-mono text-[0.7rem] ${TONES[m.tone].panel} ${TONES[m.tone].ink}`}
+                      >
+                        {done ? '✓' : pad(i + 1)}
+                      </span>
+                      <span className="min-w-0 flex-1 leading-snug">{m.name}</span>
+                      <span
+                        className={`font-mono text-[0.7rem] tabular-nums ${done ? 'text-success' : 'text-muted'}`}
+                      >
+                        {m.written === 0 ? 'soon' : `${m.read}/${m.written}`}
+                        <span className="sr-only"> steps read</span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </nav>
+
+        {/* ── The path ─────────────────────────────────────── */}
+        <div ref={listRef} className="min-w-0 space-y-16">
+          {modules.map((m, gi) => (
             <section
-              key={g.name}
-              id={`module-${gi + 1}`}
-              aria-labelledby={`module-${gi + 1}-title`}
-              className="scroll-mt-24"
+              key={m.id}
+              id={m.id}
+              aria-labelledby={`${m.id}-title`}
+              className="scroll-mt-32 lg:scroll-mt-24"
             >
-              <div data-reveal className="mb-10 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+              <div
+                data-reveal
+                className="mb-9 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-b border-dashed border-border pb-4"
+              >
                 <span
-                  className={`shrink-0 rounded-full px-3 py-1 font-mono text-xs whitespace-nowrap ${TONES[tone].panel} ${TONES[tone].ink}`}
+                  className={`shrink-0 rounded-full px-3 py-1 font-mono text-xs whitespace-nowrap ${TONES[m.tone].panel} ${TONES[m.tone].ink}`}
                 >
                   Module {pad(gi + 1)}
                 </span>
-                <h2 id={`module-${gi + 1}-title`} className="text-2xl font-semibold sm:text-3xl">
-                  {g.name}
+                <h2 id={`${m.id}-title`} className="text-2xl font-semibold sm:text-3xl">
+                  {m.name}
                 </h2>
+                <span className="ml-auto font-mono text-xs text-muted">
+                  {m.written === 0 ? 'coming soon' : `${m.read} of ${m.written} read`}
+                </span>
               </div>
 
               <SnakePath
-                steps={steps}
+                steps={m.steps}
                 cols={cols}
-                tone={tone}
+                tone={m.tone}
                 visited={(slug) => wasVisited(history, track, slug)}
                 upNextSlug={upNext?.slug}
               />
             </section>
-          );
-        })}
+          ))}
+        </div>
       </div>
     </div>
   );
 }
 
-/** A number with a small label, for the lime tile's "at a glance" row. */
+/** A label and a number, for the progress panel. */
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex gap-1.5">
-      <dd className="font-semibold text-on-lime">{value}</dd>
-      <dt>{label}</dt>
+    <div className="flex items-baseline gap-2">
+      <dd className="w-7 text-right font-heading text-lg font-semibold">{value}</dd>
+      <dt className="text-muted">{label}</dt>
     </div>
   );
 }
 
-/** One small pill per step in a module: green = read, ink = ready, dashed = coming soon. */
-function StepPips({
-  steps,
-  tone,
-  isRead,
-}: {
-  steps: PathStep[];
-  tone: Tone;
-  isRead: (slug: string) => boolean;
-}) {
+/**
+ * Reading progress as a ring: a full circle track, and an arc for the share
+ * you've read. The arc is one SVG circle whose dash length is the percentage.
+ */
+function ProgressRing({ read, total }: { read: number; total: number }) {
+  const r = 42;
+  const circumference = 2 * Math.PI * r;
+  const share = total > 0 ? read / total : 0;
   return (
-    // currentColor inside is the module's ink, so "ready" pips match the pill.
-    <span aria-hidden="true" className={`flex shrink-0 gap-1 ${TONES[tone].ink}`}>
-      {steps.map((s) => (
-        <span
-          key={s.slug}
-          className={`h-1.5 w-3 rounded-full ${
-            !s.href
-              ? 'border border-dashed border-current opacity-60'
-              : isRead(s.slug)
-                ? 'bg-success'
-                : 'bg-current opacity-50'
-          }`}
+    <div
+      role="progressbar"
+      aria-label="Steps read"
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={read}
+      className="relative size-28 shrink-0"
+    >
+      <svg viewBox="0 0 100 100" className="size-full -rotate-90">
+        <circle
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          strokeWidth="9"
+          style={{ stroke: 'var(--surface)' }}
         />
-      ))}
-    </span>
+        <circle
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeDasharray={`${share * circumference} ${circumference}`}
+          className="transition-[stroke-dasharray] duration-700"
+          style={{ stroke: 'var(--success)' }}
+        />
+      </svg>
+      <div className="absolute inset-0 grid place-content-center text-center leading-none">
+        <span className="font-heading text-3xl font-semibold">{read}</span>
+        <span className="mt-1 font-mono text-[0.65rem] text-muted">of {total} read</span>
+      </div>
+    </div>
   );
 }
 
