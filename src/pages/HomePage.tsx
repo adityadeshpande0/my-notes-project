@@ -10,7 +10,7 @@ import { allOutlines } from '../lib/curriculum';
 import { useReveal } from '../lib/hooks';
 import { topicsForTrack } from '../lib/topics';
 import { TRACK_IDS } from '../lib/types';
-import { ContentsIndex } from './home/ContentsIndex';
+import { CollectionsMindMap } from './home/CollectionsMindMap';
 import { HeroDemo } from './home/HeroDemo';
 import { NoteAnatomy } from './home/NoteAnatomy';
 
@@ -257,7 +257,7 @@ export function HomePage() {
 
       {/* ── Contents ─────────────────────────────────────────── */}
       <Section id="contents" kicker="learning paths" title="Collections">
-        <ContentsIndex />
+        <CollectionsMindMap />
       </Section>
 
       {/* ── Made for everyone ────────────────────────────────── */}

@@ -757,8 +757,8 @@ a.paper-note:hover,
     content: '';
     position: absolute;
     top: -1.25rem;
-    left: var(--bus-l);
-    right: var(--bus-r);
+    left: calc(100% / (2 * var(--n)));
+    right: calc(100% / (2 * var(--n)));
     border-top: 2px dashed var(--map-line);
   }
   /* From the root note down to the bus. */
@@ -794,31 +794,37 @@ a.paper-note:hover,
     width: 0.8rem;
   }
 }
-@media (min-width: 80rem) {
-  /* Optional (<TreeMap gridLeaves>): leaves two per row under their branch,
-     joined to it by one short line, so long branches stay short. */
-  .map-tree--grid-leaves .map-leaves {
-    display: grid;
-    grid-template-columns: repeat(var(--leaf-cols, 2), minmax(0, 1fr));
-    gap: 1.1rem 0.6rem;
-    margin-left: 0;
+
+/* ---------------------------------------------------------------
+ * Collections mind map (pages/home/CollectionsMindMap.tsx).
+ * Each curve "draws itself" in: with pathLength=1 on the <path>, a dash of
+ * length 1 offset by 1 is invisible, and animating the offset to 0 reveals it.
+ * Module notes fade in one after another (--i). Opacity only, so the notes
+ * are already in their final place when the lines are measured.
+ * ------------------------------------------------------------- */
+.mind-edge {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: mind-draw 550ms var(--ease-out) forwards;
+}
+@keyframes mind-draw {
+  to {
+    stroke-dashoffset: 0;
   }
-  .map-tree--grid-leaves .map-leaf,
-  .map-tree--grid-leaves .map-leaf + .map-leaf {
-    margin-top: 0;
-    padding-left: 0;
+}
+.mind-node {
+  animation: mind-in 350ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+@keyframes mind-in {
+  from {
+    opacity: 0;
   }
-  .map-tree--grid-leaves .map-leaf::before,
-  .map-tree--grid-leaves .map-leaf::after {
-    display: none;
-  }
-  .map-tree--grid-leaves .map-leaves::before {
-    content: '';
-    position: absolute;
-    top: -1.25rem;
-    left: 50%;
-    height: 1.25rem;
-    border-left: 2px dashed var(--map-line);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mind-edge {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 }
 
