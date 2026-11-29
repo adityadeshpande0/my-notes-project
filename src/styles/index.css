@@ -534,6 +534,11 @@ a.paper-note:hover,
     0 6px 8px -3px color-mix(in srgb, currentColor 55%, transparent),
     0 2px 2px rgb(0 0 0 / 0.15);
 }
+.paper-pin--sm {
+  top: -7px;
+  width: 15px;
+  height: 15px;
+}
 /* A strip of see-through tape across the top edge. */
 .paper-tape {
   position: absolute;
@@ -564,6 +569,11 @@ a.paper-note:hover,
     0 50%,
     3% 30%
   );
+}
+.paper-tape--sm {
+  top: -10px;
+  width: 44px;
+  height: 18px;
 }
 
 /* ---------------------------------------------------------------
@@ -617,6 +627,180 @@ a.paper-note:hover,
 }
 [data-theme='dark'] .glass-glows {
   opacity: 0.55;
+}
+
+/* ---------------------------------------------------------------
+ * Path map (pages/track/PathMap.tsx): the lines of the tree.
+ * Plain dashed borders on pseudo-elements, no SVG maths.
+ * Below xl: a sideways "file tree" (spine down the left, a tick to each
+ * item, the spine stops at the last item). From xl: top-down, with a
+ * horizontal "bus" joining the module columns.
+ * ------------------------------------------------------------- */
+.map-tree {
+  --map-line: color-mix(in srgb, var(--text-muted) 45%, transparent);
+}
+.map-branches,
+.map-leaves {
+  position: relative;
+  margin-left: 1rem;
+}
+.map-branch,
+.map-leaf {
+  position: relative;
+  padding-left: 1.75rem;
+}
+/* Space between a module and its steps, and between steps. */
+.map-leaves {
+  margin-top: 1.25rem;
+}
+.map-leaf + .map-leaf {
+  margin-top: 1rem;
+}
+.map-branch {
+  padding-bottom: 1.75rem;
+}
+.map-branch:last-child {
+  padding-bottom: 0;
+}
+/* The spine: down the whole item, so it reaches the next one... */
+.map-branch::before,
+.map-leaf::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--map-line);
+}
+/* ...except the last, where it stops at the tick (an "└"). */
+.map-branch:last-child::before,
+.map-leaf:last-child::before {
+  bottom: auto;
+  height: 2rem;
+}
+/* The tick from the spine to the item. */
+.map-branch::after,
+.map-leaf::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2rem;
+  width: 1.5rem;
+  border-top: 2px dashed var(--map-line);
+}
+.map-leaf::before,
+.map-leaf::after {
+  top: -1rem;
+}
+.map-leaf::after {
+  top: 1.6rem;
+}
+.map-leaf:last-child::before {
+  height: 2.6rem;
+}
+/* The first step reaches up to its module (the list starts 1.25rem below it). */
+.map-leaf:first-child::before {
+  top: -1.25rem;
+}
+.map-leaf:first-child:last-child::before {
+  height: 2.85rem;
+}
+/* The first module joins the root note above it. */
+.map-branch:first-child::before {
+  top: -2.5rem;
+}
+.map-branch:first-child:last-child::before {
+  height: 4.5rem;
+}
+
+/* Tablets and small laptops: left to right. Each module is a row: its note
+   on the left, a dashed line, then its steps side by side (wrapping). */
+@media (min-width: 48rem) and (max-width: 79.98rem) {
+  .map-branch {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    column-gap: 1.75rem;
+    align-items: start;
+  }
+  .map-leaves {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0;
+    padding-top: 0.5rem;
+  }
+  .map-leaf + .map-leaf {
+    margin-top: 0;
+  }
+  .map-leaf {
+    width: 12rem;
+    padding-left: 0;
+  }
+  .map-leaf::before,
+  .map-leaf::after {
+    display: none;
+  }
+  /* The line from the module across to its steps. */
+  .map-leaves::before {
+    content: '';
+    position: absolute;
+    left: -1.75rem;
+    top: 2rem;
+    width: 1.75rem;
+    border-top: 2px dashed var(--map-line);
+  }
+}
+
+@media (min-width: 80rem) {
+  /* Top-down: modules side by side under a horizontal bus. */
+  .map-branches {
+    margin-left: 0;
+  }
+  .map-branch,
+  .map-branch:last-child {
+    padding: 0;
+  }
+  /* The bus: from the middle of the first column to the middle of the last. */
+  .map-branches::before {
+    content: '';
+    position: absolute;
+    top: -1.25rem;
+    left: calc(100% / (2 * var(--n)));
+    right: calc(100% / (2 * var(--n)));
+    border-top: 2px dashed var(--map-line);
+  }
+  /* From the root note down to the bus. */
+  .map-branches::after {
+    content: '';
+    position: absolute;
+    top: -2.5rem;
+    left: 50%;
+    height: 1.25rem;
+    border-left: 2px dashed var(--map-line);
+  }
+  /* From the bus down to each module. */
+  .map-branch::before,
+  .map-branch:last-child::before,
+  .map-branch:first-child::before,
+  .map-branch:first-child:last-child::before {
+    top: -1.25rem;
+    bottom: auto;
+    left: 50%;
+    height: 1.25rem;
+  }
+  .map-branch::after {
+    display: none;
+  }
+  /* Steps hang under their module, on a short spine of their own. */
+  .map-leaves {
+    margin-left: 0.6rem;
+  }
+  .map-leaf {
+    padding-left: 1rem;
+  }
+  .map-leaf::after {
+    width: 0.8rem;
+  }
 }
 
 /* Navbar mega-menu (app/nav/DesktopNav.tsx): drops in under the header. */

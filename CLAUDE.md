@@ -39,7 +39,9 @@ Explain jargon on hover with `<Term id="big-o">Big-O</Term>` (shared definitions
 `src/content/glossary.ts`) or `<Term tip="...">word</Term>` for one-offs. Never start a line with
 `<Term`: MDX then treats it as a block. Prettier skips `.mdx` for this reason.
 Readers see each track as a **collection**: a learning path of modules (groups) and numbered steps
-(topics). Collection pages draw the path; each note shows the path in its left sidebar and ends with
+(topics). Collection pages draw the path, with a Path / Map switch (`?view=map`): the map
+(`pages/track/PathMap.tsx`) shows the whole collection as a tree of pinned notes, its lines drawn
+in CSS (`.map-*`); each note shows the path in its left sidebar and ends with
 the next step. Reading history (which steps you opened) is kept only in localStorage
 (`lib/readingHistory.ts`). The curriculum (every track split into groups, written and planned topics in order) lives in
 `src/lib/roadmap.ts`; `lib/curriculum.ts` merges it with the written notes. The navbar menu, phone
