@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { PinnedNote } from '../../components/PinnedNote';
 import type { Tone } from '../../components/tones';
 
@@ -8,29 +8,34 @@ const STEP_TONES: Tone[] = ['peach', 'mint', 'sun', 'blue'];
 const STEP_TILTS = [-1.5, 1.2, -1, 1.5];
 
 /**
- * "How a note works": four short steps on the left, each a taped note. On wide screens a sticky
- * preview on the right changes as each step scrolls past the middle of the
- * screen. On phones each step simply shows its own preview underneath.
+ * "How a note works": four taped notes, all visible at once, and a preview of
+ * the chosen one beside them. It's a set of tabs: click a note (or use the
+ * arrow keys) to see that part of a note. Nothing changes unless you ask, so
+ * the reader stays in control.
  */
 
-const PARTS: { title: string; text: string; preview: () => ReactNode }[] = [
+const PARTS: { title: string; short: string; text: string; preview: () => ReactNode }[] = [
   {
     title: 'Start with a picture in your head',
-    text: 'Every note opens with a plain-language image before any jargon: a stack of plates, a waiter and a kitchen, a relay race. Hard words get a dotted underline. Hover or tap one for a one-line definition.',
+    short: 'A plain-language image before any jargon.',
+    text: 'Every note opens with an everyday picture: a stack of plates, a waiter and a kitchen, a relay race. Hard words get a dotted underline. Hover or tap one for a one-line definition.',
     preview: IntuitionPreview,
   },
   {
     title: 'Watch it run',
+    short: 'A visual you play, pause and step through.',
     text: 'Then comes a visual you control. Play it, pause it, step backwards, drag to any moment. Colours mean the same thing on every page, so you only learn them once.',
     preview: VisualPreview,
   },
   {
     title: 'Read the code beside it',
+    short: 'The running line lights up as it happens.',
     text: 'The line that is running lights up as the visual moves, so you can see exactly which line caused which change. The code stops being a wall of text.',
     preview: CodePreview,
   },
   {
     title: 'Check yourself',
+    short: 'A few questions, each answer explained.',
     text: 'A few questions close every note. Each answer explains why, so a wrong guess still teaches you something.',
     preview: QuizPreview,
   },
@@ -38,68 +43,87 @@ const PARTS: { title: string; text: string; preview: () => ReactNode }[] = [
 
 export function NoteAnatomy() {
   const [active, setActive] = useState(0);
-  const refs = useRef<(HTMLLIElement | null)[]>([]);
-
-  // Watch a thin band across the middle of the screen. Whichever step is
-  // crossing it becomes the active one. The observer is created once and
-  // cleaned up when the page unmounts.
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.part));
-        }
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    );
-    for (const el of refs.current) if (el) observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
+  const tabs = useRef<(HTMLDivElement | null)[]>([]);
   const Preview = PARTS[active].preview;
 
-  return (
-    <div className="grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
-      <ol className="space-y-14 lg:space-y-0">
-        {PARTS.map((part, i) => {
-          const Mini = part.preview;
-          return (
-            <li
-              key={part.title}
-              data-part={i}
-              ref={(el) => {
-                refs.current[i] = el;
-              }}
-              data-reveal
-              className="lg:flex lg:min-h-[42vh] lg:items-center"
-            >
-              <div className="w-full pt-4 lg:max-w-[34rem]">
-                <PinnedNote
-                  tone={STEP_TONES[i]}
-                  fastener="tape"
-                  tilt={STEP_TILTS[i]}
-                  active={active === i}
-                  number={String(i + 1).padStart(2, '0')}
-                  title={part.title}
-                  className={active === i ? '' : 'lg:opacity-55'}
-                >
-                  {part.text}
-                </PinnedNote>
-                {/* Phones and tablets: the preview sits right under its step. */}
-                <div className="mt-6 lg:hidden" aria-hidden="true">
-                  <Frame step={i}>
-                    <Mini />
-                  </Frame>
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+  // Arrow keys move between the notes, like any set of tabs (WAI-ARIA tabs pattern).
+  const onKeyDown = (e: KeyboardEvent, i: number) => {
+    const dir =
+      e.key === 'ArrowRight' || e.key === 'ArrowDown'
+        ? 1
+        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+          ? -1
+          : 0;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setActive(i);
+      return;
+    }
+    if (!dir) return;
+    e.preventDefault();
+    const next = (i + dir + PARTS.length) % PARTS.length;
+    setActive(next);
+    tabs.current[next]?.focus();
+  };
 
-      {/* Wide screens: one sticky preview that follows the active step. */}
-      <div className="hidden lg:block" aria-hidden="true">
-        <div className="sticky top-[calc(50vh-11rem)]">
+  return (
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]">
+      <div
+        role="tablist"
+        aria-label="Parts of a note"
+        className="grid grid-cols-2 gap-x-3 gap-y-8 pt-3 sm:gap-x-5"
+      >
+        {PARTS.map((part, i) => (
+          // A div with role="tab" (not a <button>) because the note inside is
+          // made of block elements, which a <button> may not contain.
+          <div
+            key={part.title}
+            ref={(el) => {
+              tabs.current[i] = el;
+            }}
+            role="tab"
+            id={`anatomy-tab-${i}`}
+            aria-selected={active === i}
+            aria-controls="anatomy-panel"
+            tabIndex={active === i ? 0 : -1}
+            onClick={() => setActive(i)}
+            onKeyDown={(e) => onKeyDown(e, i)}
+            data-reveal
+            className="cursor-pointer rounded-note"
+          >
+            <PinnedNote
+              tone={STEP_TONES[i]}
+              fastener="tape"
+              tilt={STEP_TILTS[i]}
+              active={active === i}
+              number={String(i + 1).padStart(2, '0')}
+              title={part.title}
+              // The chosen note stands up straight and says so. The others stay
+              // fully readable (no fading), so every option can be scanned.
+              badge={
+                active === i ? (
+                  <span className="rounded-full bg-accent px-2.5 py-0.5 font-mono text-[0.7rem] whitespace-nowrap text-on-accent">
+                    <span className="hidden sm:inline">showing </span>→
+                  </span>
+                ) : undefined
+              }
+              className="h-full"
+            >
+              {/* Phones show just the number and title, so the preview stays close. */}
+              <span className="hidden sm:inline">{part.short}</span>
+            </PinnedNote>
+          </div>
+        ))}
+      </div>
+
+      {/* The chosen part: a preview of it inside a note, and what it means. */}
+      <div
+        id="anatomy-panel"
+        role="tabpanel"
+        aria-labelledby={`anatomy-tab-${active}`}
+        className="lg:sticky lg:top-24"
+      >
+        <div aria-hidden="true">
           <Frame step={active}>
             {/* `key` remounts the preview, which replays its entrance animation. */}
             <div key={active} className="anatomy-swap">
@@ -107,6 +131,9 @@ export function NoteAnatomy() {
             </div>
           </Frame>
         </div>
+        <p key={active} className="anatomy-swap mt-4 leading-relaxed text-muted">
+          <span className="font-medium text-text">{PARTS[active].title}.</span> {PARTS[active].text}
+        </p>
       </div>
     </div>
   );
@@ -130,7 +157,7 @@ function Frame({ step, children }: { step: number; children: ReactNode }) {
           ))}
         </span>
       </div>
-      <div className="min-h-[15rem] p-5 sm:p-6">{children}</div>
+      <div className="min-h-[13rem] p-5 sm:p-6">{children}</div>
     </div>
   );
 }

@@ -18,6 +18,7 @@ export function Bento({
   swirl = false,
   className = '',
   style,
+  compact = false,
   as: Tag = 'div',
 }: {
   tone: keyof typeof TILE;
@@ -25,12 +26,14 @@ export function Bento({
   swirl?: boolean;
   className?: string;
   style?: CSSProperties;
+  /** Less padding, for small tiles that sit side by side. */
+  compact?: boolean;
   as?: 'div' | 'section' | 'article';
 }) {
   return (
     <Tag
       style={style}
-      className={`relative overflow-hidden rounded-bento p-6 sm:p-8 ${TILE[tone]} ${className}`}
+      className={`relative overflow-hidden rounded-bento ${compact ? 'p-5 sm:p-6' : 'p-6 sm:p-8'} ${TILE[tone]} ${className}`}
     >
       {swirl && (
         <svg
