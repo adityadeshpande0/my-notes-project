@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { LevelChip } from '../components/LevelChip';
 import { PinnedNote } from '../components/PinnedNote';
 import { TONES, TRACK_TONES, toneAt, type Tone } from '../components/tones';
@@ -87,6 +87,13 @@ export function TrackPage({ track }: { track: Track }) {
   const [params, setParams] = useSearchParams();
   const view = params.get('view') === 'map' ? 'map' : 'path';
   const setView = (v: 'path' | 'map') => setParams(v === 'map' ? { view: 'map' } : {});
+
+  // Arriving with a #hash (e.g. /javascript#module-3 from the home page map):
+  // scroll to that module. React Router doesn't do this by itself.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
 
   const stripRef = useRef<HTMLElement>(null);
   useEffect(() => {

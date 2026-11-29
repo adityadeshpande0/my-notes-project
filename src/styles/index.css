@@ -411,14 +411,6 @@
   }
 }
 
-/* Notebook log: each entry's dot pops in with its line. */
-.log-dot {
-  transition: scale 400ms cubic-bezier(0.3, 1.6, 0.5, 1) 150ms;
-}
-[data-reveal='hidden'] .log-dot {
-  scale: 0;
-}
-
 /* "How a note works" previews */
 .anatomy-swap {
   animation: rise 450ms var(--ease-out) backwards;
@@ -800,6 +792,39 @@ a.paper-note:hover,
   }
   .map-leaf::after {
     width: 0.8rem;
+  }
+}
+
+/* ---------------------------------------------------------------
+ * Collections mind map (pages/home/CollectionsMindMap.tsx).
+ * Each curve "draws itself" in: with pathLength=1 on the <path>, a dash of
+ * length 1 offset by 1 is invisible, and animating the offset to 0 reveals it.
+ * Module notes fade in one after another (--i). Opacity only, so the notes
+ * are already in their final place when the lines are measured.
+ * ------------------------------------------------------------- */
+.mind-edge {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: mind-draw 550ms var(--ease-out) forwards;
+}
+@keyframes mind-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.mind-node {
+  animation: mind-in 350ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+@keyframes mind-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mind-edge {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 }
 
