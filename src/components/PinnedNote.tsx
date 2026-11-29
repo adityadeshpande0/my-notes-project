@@ -19,6 +19,10 @@ export function PinnedNote({
   tilt = 0,
   to,
   active = false,
+  planned = false,
+  badge,
+  footer,
+  onClick,
   className = '',
 }: {
   tone: Tone;
@@ -32,36 +36,59 @@ export function PinnedNote({
   to?: string;
   /** Draw it straight and lifted, e.g. the step you're on. */
   active?: boolean;
+  /** Not written yet: a dashed grey panel instead of the pastel one, no pin. */
+  planned?: boolean;
+  /** Small status shown on the number's row, e.g. "up next". */
+  badge?: ReactNode;
+  /** A row pinned to the bottom of the panel, so notes in a row line up. */
+  footer?: ReactNode;
+  onClick?: () => void;
   className?: string;
 }) {
   const t = TONES[tone];
+  const panel = planned ? 'border-2 border-dashed border-border bg-surface' : t.panel;
+  const ink = planned ? 'text-muted' : t.ink;
   // A CSS variable carries the tilt, so CSS can reset it on hover / when active.
   const style = { '--tilt': `${tilt}deg` } as CSSProperties;
 
   const body = (
     <>
-      {fastener === 'pin' && <span aria-hidden="true" className={`paper-pin ${t.ink}`} />}
-      {fastener === 'tape' && <span aria-hidden="true" className={`paper-tape ${t.ink}`} />}
-      <div className={`h-full rounded-[16px] p-5 sm:p-6 ${t.panel}`}>
-        {number && (
-          <p className={`font-heading text-3xl leading-none font-medium tracking-tight ${t.ink}`}>
-            {number}
-          </p>
+      {!planned && fastener === 'pin' && (
+        <span aria-hidden="true" className={`paper-pin ${t.ink}`} />
+      )}
+      {!planned && fastener === 'tape' && (
+        <span aria-hidden="true" className={`paper-tape ${t.ink}`} />
+      )}
+      <div className={`flex h-full flex-col rounded-[16px] p-5 sm:p-6 ${panel}`}>
+        {(number || badge) && (
+          <div className="flex items-start justify-between gap-3">
+            {number && (
+              <p className={`font-heading text-3xl leading-none font-medium tracking-tight ${ink}`}>
+                {number}
+              </p>
+            )}
+            {badge}
+          </div>
         )}
         {title && (
-          <h3 className={`text-xl leading-snug text-text ${number ? 'mt-4' : ''}`}>{title}</h3>
+          <h3
+            className={`text-xl leading-snug ${planned ? 'text-muted' : 'text-text'} ${number || badge ? 'mt-4' : ''}`}
+          >
+            {title}
+          </h3>
         )}
         {children && <div className="mt-2 leading-relaxed text-muted">{children}</div>}
+        {footer && <div className="mt-auto pt-5">{footer}</div>}
       </div>
     </>
   );
 
-  const classes = `paper-note relative block rounded-note bg-elevated p-2.5 shadow-paper ${
-    active ? 'is-active' : ''
-  } ${to ? 'group' : ''} ${className}`;
+  const classes = `paper-note relative block rounded-note p-2.5 ${
+    planned ? 'bg-elevated/60' : 'bg-elevated shadow-paper'
+  } ${active ? 'is-active' : ''} ${to ? 'group' : ''} ${className}`;
 
   return to ? (
-    <Link to={to} style={style} className={classes}>
+    <Link to={to} onClick={onClick} style={style} className={classes}>
       {body}
     </Link>
   ) : (

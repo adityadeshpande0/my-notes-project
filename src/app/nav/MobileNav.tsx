@@ -5,6 +5,7 @@ import { ThemeToggle } from '../../components/ThemeToggle';
 import { topics } from '../../lib/content';
 import { allOutlines } from '../../lib/curriculum';
 import { TRACKS } from '../../lib/types';
+import { TONES, TRACK_TONES } from '../../components/tones';
 
 const OUTLINES = allOutlines(topics);
 
@@ -94,6 +95,11 @@ export function MobileNav() {
                 className="group mb-1 rounded-card"
               >
                 <summary className="flex cursor-pointer list-none items-center gap-3 rounded-btn px-2.5 py-3 hover:bg-surface">
+                  {/* A dot in the collection's colour, as on the home page cards. */}
+                  <span
+                    aria-hidden="true"
+                    className={`size-3 shrink-0 rounded-full bg-current ${TONES[TRACK_TONES[o.track]].ink}`}
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block font-heading font-semibold">{TRACKS[o.track].name}</span>
                   </span>
@@ -109,7 +115,7 @@ export function MobileNav() {
                   <Link
                     to={`/${o.track}`}
                     onClick={close}
-                    className="mb-3 ml-2.5 inline-block text-sm text-accent hover:underline"
+                    className="mb-4 ml-2.5 inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-on-ink"
                   >
                     Open the learning path →
                   </Link>
@@ -128,7 +134,7 @@ export function MobileNav() {
                   to={l.to}
                   onClick={close}
                   className={({ isActive }) =>
-                    `block rounded-btn px-2.5 py-2.5 ${isActive ? 'bg-surface text-accent' : 'hover:bg-surface'}`
+                    `block rounded-full px-3.5 py-2.5 ${isActive ? 'bg-surface text-accent' : 'hover:bg-surface'}`
                   }
                 >
                   {l.label}
