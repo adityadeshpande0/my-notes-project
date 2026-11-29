@@ -814,7 +814,21 @@ a.paper-note:hover,
 }
 .mind-node {
   animation: mind-in 350ms var(--ease-out) backwards;
-  animation-delay: calc(var(--i, 0) * 40ms);
+  /* Same beat as the lines (STAGGER in CollectionsMindMap.tsx), so each
+     module fades in just as its line arrives. */
+  animation-delay: calc(var(--i, 0) * 110ms + 120ms);
+}
+/* The tour's "next collection in…" bar: grows from the left over the time
+   the collection stays open (duration set inline). */
+.mind-progress {
+  transform-origin: left;
+  animation: mind-progress linear forwards;
+  opacity: 0.6;
+}
+@keyframes mind-progress {
+  from {
+    scale: 0 1;
+  }
 }
 @keyframes mind-in {
   from {
