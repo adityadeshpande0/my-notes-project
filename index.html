@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
       name="description"
       content="Visual, interactive notes for learning React and data structures & algorithms."
     />
-    <meta name="theme-color" content="#0B0F1A" />
+    <meta name="theme-color" content="#EEF0F5" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Stackscape · Visual notes for React & DSA</title>
 
@@ -33,13 +33,13 @@
     -->
     <style>
       #splash {
-        --s-bg: #0b0f1a;
-        --s-text: #e6eaf2;
-        --s-muted: #8a94ad;
-        --s-track: #1a2238;
-        --s-1: #7c9cff;
-        --s-2: #3de0c5;
-        --s-3: #5be38a;
+        --s-bg: #eef0f5;
+        --s-text: #14161f;
+        --s-muted: #5b6175;
+        --s-track: #dde1ea;
+        --s-1: #5a3ff0;
+        --s-2: #0f9e86;
+        --s-3: #b6d63a;
         position: fixed;
         inset: 0;
         z-index: 100;
@@ -52,14 +52,14 @@
         /* Safety net: if the app never starts, don't hide the page forever. */
         animation: splash-giveup 300ms ease 10s forwards;
       }
-      [data-theme='light'] #splash {
-        --s-bg: #f6f7fb;
-        --s-text: #141a2b;
-        --s-muted: #59637d;
-        --s-track: #eceff6;
-        --s-1: #4766d6;
-        --s-2: #0f9e86;
-        --s-3: #1c8f4c;
+      [data-theme='dark'] #splash {
+        --s-bg: #0b0f1a;
+        --s-text: #e8ebf3;
+        --s-muted: #8f98b0;
+        --s-track: #1b2236;
+        --s-1: #9483ff;
+        --s-2: #3de0c5;
+        --s-3: #c9ec55;
       }
       #splash.is-done {
         opacity: 0;

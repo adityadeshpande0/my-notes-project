@@ -44,18 +44,31 @@ the next step. Reading history (which steps you opened) is kept only in localSto
 (`lib/readingHistory.ts`). The curriculum (every track split into groups, written and planned topics in order) lives in
 `src/lib/roadmap.ts`; `lib/curriculum.ts` merges it with the written notes. The navbar menu, phone
 sidebar, home contents and track pages all read it. Add new topics there.
-Landing page voice: plain, specific, human. No emoji, gradient text, blobs, or generic feature-card grids.
+Landing page voice: plain, specific, human. No emoji or gradient text. Cards must say something specific
+(a real step, a real reader, a real number), never generic "feature" filler.
 
-## Theme ("Midnight Lab" dark default, "Daylight Lab" light)
+## Theme ("Paper Lab" light default, "Midnight Lab" dark)
 
 Tokens are CSS variables on `[data-theme]`, mapped to Tailwind colors: `bg`, `elevated`, `surface`,
-`border`, `text`, `muted`, `accent` (periwinkle), `accent-2` (mint), `warn` (amber), `danger` (coral),
-`success` (green), plus `violet` and `pink` as extra diagram hues. Never hard-code hex values in
-components; in visualizers use `C.*` from `visualizers/core/colors.ts`, applied via `style` in SVG.
+`border`, `text`, `muted`, `accent` (purple) + `on-accent`, `accent-2` (mint), `lime` + `on-lime`,
+`ink` + `on-ink` (black tile; flips light in dark mode), `warn` (amber), `danger` (coral), `success`
+(green), `violet`, `pink`, and six pastel note tones `note-{peach,blue,lilac,mint,sun,rose}` each with
+a `-ink` shade. Never hard-code hex values in components; in visualizers use `C.*` from
+`visualizers/core/colors.ts`, applied via `style` in SVG.
 **Visualizer semantics are fixed:** mint = current, amber = comparing, coral = swapping, green = done,
 always paired with a label, icon, or shape. Fonts: Space Grotesk (headings), Inter (body),
-JetBrains Mono (code/data). Radius: `rounded-card` 14px, `rounded-btn` 10px, chips full. Soft glows
-(`shadow-glow`), not hard shadows. Glass blur only on the visualizer control bar.
+JetBrains Mono (code/data). Radius: `rounded-card` 18px, `rounded-btn` 12px, `rounded-note` 22px,
+`rounded-bento` 28px, chips and main buttons full. Shadows: `shadow-paper` / `shadow-paper-lift`
+(soft drop shadows), `shadow-glow` sparingly. Glass blur only on the visualizer control bar.
+
+**Card system** (`src/components/`), a blend of two looks:
+- `Bento`: bold tiles (`accent` purple, `lime`, `ink`, `paper`) for highlights only: the home hero,
+  a closing call to action.
+- `PinnedNote`: white frame + pastel panel + pin or tape, slightly tilted (straightens on hover or
+  when `active`). For anything read in order: steps, modules, "what's next".
+- `ExploreCard`: pastel panel with title, text and tag pills, white footer link ("Explore →").
+- `tones.ts`: the pastel tones as full class names (`TONES`), `toneAt(i)`, and `TRACK_TONES` (each
+  collection keeps one colour everywhere).
 
 ## Visualizer pattern
 

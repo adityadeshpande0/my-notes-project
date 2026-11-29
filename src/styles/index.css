@@ -5,53 +5,101 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* ---------------------------------------------------------------
- * Theme tokens: "Midnight Lab" (dark, default) and "Daylight Lab".
+ * Theme tokens: "Paper Lab" (light, default) and "Midnight Lab" (dark).
  * Components never use raw hex values; they use these tokens.
+ *
+ * The look blends two ideas:
+ *  - bold "bento" tiles in purple (accent), lime and ink for highlights;
+ *  - soft pastel "pinned notes" (white frame, pastel panel, pin or tape)
+ *    for steps, modules and anything you read in order.
+ * Visualizer meanings stay fixed: mint = current, amber = comparing,
+ * coral = swapping, green = done.
  * ------------------------------------------------------------- */
 :root,
-[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #0b0f1a; /* deep midnight */
-  --bg-elevated: #121829; /* cards, panels */
-  --surface: #1a2238; /* inputs, code blocks */
-  --border: #26304a;
-  --text: #e6eaf2;
-  --text-muted: #8a94ad;
-
-  --accent: #7c9cff; /* periwinkle: primary actions, links */
-  --accent-2: #3de0c5; /* mint: active / current step */
-  --warn: #ffb547; /* amber: comparing */
-  --danger: #ff6b8a; /* coral: swap / conflict */
-  --success: #5be38a; /* green: sorted / found / done */
-  --violet: #b98cff; /* extra hue for diagrams (e.g. CPU decode stage) */
-  --pink: #ff8cc6; /* extra hue for diagrams (e.g. opcodes) */
-
-  --glow: 0 0 24px rgb(124 156 255 / 0.15);
-  --dot: rgb(255 255 255 / 0.05);
-}
-
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f6f7fb;
-  --bg-elevated: #ffffff;
-  --surface: #eceff6;
-  --border: #d8deea;
-  --text: #141a2b;
-  --text-muted: #59637d;
+  --bg: #eef0f5; /* soft grey paper */
+  --bg-elevated: #ffffff; /* cards, note frames */
+  --surface: #f3f4f8; /* inputs, code blocks, hovers */
+  --border: #dde1ea;
+  --text: #14161f;
+  --text-muted: #5b6175;
 
-  --accent: #4766d6;
-  --accent-2: #0f9e86;
-  --warn: #b8740a;
-  --danger: #d23a5f;
-  --success: #1c8f4c;
-  --violet: #7a52d1;
-  --pink: #c23d84;
+  --accent: #5a3ff0; /* purple: primary actions, links, bento tiles */
+  --on-accent: #ffffff;
+  --accent-2: #0f9e86; /* mint: active / current step */
+  --lime: #d4f25a; /* bento highlight */
+  --on-lime: #14161f;
+  --ink: #14161f; /* the black bento tile */
+  --on-ink: #ffffff;
+  --warn: #b8740a; /* amber: comparing */
+  --danger: #d23a5f; /* coral: swap / conflict */
+  --success: #1c8f4c; /* green: sorted / found / done */
+  --violet: #7a52d1; /* extra hue for diagrams */
+  --pink: #c23d84; /* extra hue for diagrams */
 
-  --glow: 0 0 24px rgb(71 102 214 / 0.12);
+  /* Pastel note panels, each with a darker "ink" for its number and pin. */
+  --note-peach: #ffe7da;
+  --note-peach-ink: #d0562a;
+  --note-blue: #e2e8ff;
+  --note-blue-ink: #3b55d9;
+  --note-lilac: #efe3ff;
+  --note-lilac-ink: #7a3fd6;
+  --note-mint: #d9f5eb;
+  --note-mint-ink: #13866f;
+  --note-sun: #fff1c4;
+  --note-sun-ink: #946500;
+  --note-rose: #ffe1e8;
+  --note-rose-ink: #c43a5a;
+
+  --glow: 0 0 24px rgb(90 63 240 / 0.12);
+  --paper: 0 1px 2px rgb(22 26 45 / 0.06), 0 16px 32px -16px rgb(22 26 45 / 0.22);
+  --paper-lift: 0 2px 4px rgb(22 26 45 / 0.06), 0 24px 44px -18px rgb(22 26 45 / 0.3);
   --dot: rgb(20 26 43 / 0.06);
 }
 
-/* Expose the tokens to Tailwind: `bg-bg`, `text-muted`, `border-border`, `text-accent-2`... */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0f1a; /* deep midnight */
+  --bg-elevated: #141a2b;
+  --surface: #1b2236;
+  --border: #283149;
+  --text: #e8ebf3;
+  --text-muted: #8f98b0;
+
+  --accent: #9483ff;
+  --on-accent: #0b0f1a;
+  --accent-2: #3de0c5;
+  --lime: #c9ec55;
+  --on-lime: #0b0f1a;
+  --ink: #e8ebf3; /* flips to a light tile, so it still stands out */
+  --on-ink: #0b0f1a;
+  --warn: #ffb547;
+  --danger: #ff6b8a;
+  --success: #5be38a;
+  --violet: #b98cff;
+  --pink: #ff8cc6;
+
+  --note-peach: #36241f;
+  --note-peach-ink: #ffa07c;
+  --note-blue: #1d2647;
+  --note-blue-ink: #93a9ff;
+  --note-lilac: #2b2145;
+  --note-lilac-ink: #c6a0ff;
+  --note-mint: #132f2a;
+  --note-mint-ink: #5fe0c3;
+  --note-sun: #332b15;
+  --note-sun-ink: #ffd166;
+  --note-rose: #371e28;
+  --note-rose-ink: #ff93ab;
+
+  --glow: 0 0 24px rgb(148 131 255 / 0.16);
+  --paper: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 16px 36px -16px rgb(0 0 0 / 0.7);
+  --paper-lift: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 48px -18px rgb(0 0 0 / 0.8);
+  --dot: rgb(255 255 255 / 0.05);
+}
+
+/* Expose the tokens to Tailwind: `bg-bg`, `text-muted`, `bg-note-peach`, `shadow-paper`... */
 @theme inline {
   --color-bg: var(--bg);
   --color-elevated: var(--bg-elevated);
@@ -60,21 +108,42 @@
   --color-text: var(--text);
   --color-muted: var(--text-muted);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-accent-2: var(--accent-2);
+  --color-lime: var(--lime);
+  --color-on-lime: var(--on-lime);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
   --color-success: var(--success);
   --color-violet: var(--violet);
   --color-pink: var(--pink);
+  --color-note-peach: var(--note-peach);
+  --color-note-peach-ink: var(--note-peach-ink);
+  --color-note-blue: var(--note-blue);
+  --color-note-blue-ink: var(--note-blue-ink);
+  --color-note-lilac: var(--note-lilac);
+  --color-note-lilac-ink: var(--note-lilac-ink);
+  --color-note-mint: var(--note-mint);
+  --color-note-mint-ink: var(--note-mint-ink);
+  --color-note-sun: var(--note-sun);
+  --color-note-sun-ink: var(--note-sun-ink);
+  --color-note-rose: var(--note-rose);
+  --color-note-rose-ink: var(--note-rose-ink);
 
   --font-heading: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --radius-card: 14px;
-  --radius-btn: 10px;
+  --radius-card: 18px;
+  --radius-btn: 12px;
+  --radius-note: 22px; /* the white frame of a pinned note */
+  --radius-bento: 28px; /* big bold tiles */
 
   --shadow-glow: var(--glow);
+  --shadow-paper: var(--paper);
+  --shadow-paper-lift: var(--paper-lift);
 }
 
 @layer base {
@@ -341,37 +410,6 @@
   scale: 0;
 }
 
-/* Hero spotlight (HomePage.tsx): an accent-coloured copy of the dot grid,
-   visible only in a soft circle around the mouse. --mx/--my are set from JS. */
-.hero-spotlight {
-  isolation: isolate;
-}
-.hero-spotlight-dots {
-  position: absolute;
-  inset: -4rem 0 -2rem; /* never wider than the page, so phones can't scroll sideways */
-  z-index: -1;
-  pointer-events: none;
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--accent) 80%, transparent) 1.4px,
-    transparent 1.4px
-  );
-  background-size: 22px 22px;
-  /* Lined up with the body's 22px dot grid (offsets set from JS). */
-  background-position: var(--bx, 0) var(--by, 0);
-  opacity: 0;
-  mask-image: radial-gradient(
-    260px circle at var(--mx, -999px) calc(var(--my, -999px) + 4rem),
-    #000,
-    transparent 70%
-  );
-  transition: opacity 400ms;
-}
-@media (hover: hover) and (pointer: fine) {
-  .hero-spotlight:hover .hero-spotlight-dots {
-    opacity: 1;
-  }
-}
-
 /* "How a note works" previews */
 .anatomy-swap {
   animation: rise 450ms var(--ease-out) backwards;
@@ -449,14 +487,74 @@
   }
 }
 
-/* Closing call to action: a faint bar chart that rises when revealed. */
-.cta-bar {
-  transform-origin: bottom;
-  transition: scale 900ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 35ms + 150ms);
+/* ---------------------------------------------------------------
+ * Pinned notes (components/PinnedNote.tsx): a slight tilt that
+ * straightens on hover, plus the pin and tape that hold them up.
+ * ------------------------------------------------------------- */
+.paper-note {
+  rotate: var(--tilt, 0deg);
+  transition:
+    rotate 300ms var(--ease-out),
+    translate 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    opacity 500ms var(--ease-out);
 }
-[data-reveal='hidden'] .cta-bar {
-  scale: 1 0;
+a.paper-note:hover,
+.paper-note.is-active {
+  rotate: 0deg;
+  translate: 0 -4px;
+  box-shadow: var(--paper-lift);
+}
+/* A round push-pin: a glossy dot in the note's ink colour with a soft shadow. */
+.paper-pin {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, currentColor 35%, white) 0 18%,
+    currentColor 55%,
+    color-mix(in srgb, currentColor 70%, black) 100%
+  );
+  box-shadow:
+    0 6px 8px -3px color-mix(in srgb, currentColor 55%, transparent),
+    0 2px 2px rgb(0 0 0 / 0.15);
+}
+/* A strip of see-through tape across the top edge. */
+.paper-tape {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  z-index: 1;
+  width: 64px;
+  height: 26px;
+  translate: -50% 0;
+  rotate: -4deg;
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 40%, transparent);
+  backdrop-filter: blur(1px);
+  /* Torn ends: a zig-zag cut on both sides. */
+  clip-path: polygon(
+    0 8%,
+    4% 0,
+    96% 0,
+    100% 10%,
+    97% 30%,
+    100% 50%,
+    97% 70%,
+    100% 90%,
+    96% 100%,
+    4% 100%,
+    0 92%,
+    3% 70%,
+    0 50%,
+    3% 30%
+  );
 }
 
 /* Navbar mega-menu (app/nav/DesktopNav.tsx): drops in under the header. */
@@ -629,8 +727,5 @@ kbd,
   .anatomy-progress,
   .anatomy-line {
     animation: none;
-  }
-  .hero-spotlight-dots {
-    display: none;
   }
 }
