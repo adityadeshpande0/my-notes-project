@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { LevelChip } from '../components/LevelChip';
 import { PinnedNote } from '../components/PinnedNote';
 import { TONES, TRACK_TONES, toneAt, type Tone } from '../components/tones';
@@ -10,6 +10,7 @@ import { useReadingHistory, wasVisited } from '../lib/readingHistory';
 import { track as trackEvent } from '../lib/analytics';
 import { snakeCell, type SnakeCell } from '../lib/snake';
 import { TRACKS, type Track } from '../lib/types';
+import { PathMap } from './track/PathMap';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -80,6 +81,13 @@ export function TrackPage({ track }: { track: Track }) {
 
   // Phones: keep the current module's pill in view in the sideways-scrolling strip.
   // (We scroll only the strip, never the page.)
+  // Which view: the step-by-step "path" (default) or the whole-collection "map".
+  // It lives in the URL (?view=map), not in state, so a link can open the map
+  // directly and the browser's Back button undoes a switch.
+  const [params, setParams] = useSearchParams();
+  const view = params.get('view') === 'map' ? 'map' : 'path';
+  const setView = (v: 'path' | 'map') => setParams(v === 'map' ? { view: 'map' } : {});
+
   const stripRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const strip = stripRef.current;
@@ -159,110 +167,201 @@ export function TrackPage({ track }: { track: Track }) {
         </div>
       </header>
 
-      {/* Phones and tablets: modules as a sticky glass strip under the navbar. */}
-      <nav
-        ref={stripRef}
-        aria-label="Modules"
-        className="glass thin-scroll sticky top-[3.8rem] z-30 -mx-5 mt-8 flex gap-2 overflow-x-auto rounded-none border-x-0 px-5 py-2.5 sm:-mx-8 sm:px-8 lg:hidden"
-      >
-        {modules.map((m, i) => (
-          <a
-            key={m.id}
-            href={`#${m.id}`}
-            aria-current={activeModule === m.id ? 'location' : undefined}
-            className={`flex shrink-0 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-sm whitespace-nowrap transition-colors ${
-              activeModule === m.id ? 'bg-ink text-on-ink' : 'bg-elevated/80 text-text'
-            }`}
+      <ViewSwitch view={view} onChange={setView} />
+
+      {view === 'map' ? (
+        <section aria-label={`${info.name} map`} className="mt-10">
+          <PathMap
+            title={info.name}
+            tone={tone}
+            modules={modules}
+            isRead={(slug) => wasVisited(history, track, slug)}
+            upNextSlug={upNext?.slug}
+          />
+        </section>
+      ) : (
+        <>
+          {/* Phones and tablets: modules as a sticky glass strip under the navbar. */}
+          <nav
+            ref={stripRef}
+            aria-label="Modules"
+            className="glass thin-scroll sticky top-[3.8rem] z-30 -mx-5 mt-8 flex gap-2 overflow-x-auto rounded-none border-x-0 px-5 py-2.5 sm:-mx-8 sm:px-8 lg:hidden"
           >
-            <span
-              className={`grid size-6 place-items-center rounded-full font-mono text-[0.65rem] ${TONES[m.tone].panel} ${TONES[m.tone].ink}`}
-            >
-              {pad(i + 1)}
-            </span>
-            {m.name}
-          </a>
-        ))}
-      </nav>
-
-      <div className="mt-8 grid gap-10 lg:mt-12 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]">
-        {/* Wide screens: a sticky glass list of modules beside the path. The one
-            you're reading is highlighted; each shows how many steps you've read. */}
-        <nav aria-label="Modules" className="hidden lg:block">
-          <div className="glass thin-scroll sticky top-24 max-h-[calc(100dvh-7.5rem)] overflow-y-auto rounded-note p-3">
-            <p className="px-2 pt-1 pb-2 font-mono text-xs tracking-wider text-muted uppercase">
-              Modules
-            </p>
-            <ol className="space-y-1">
-              {modules.map((m, i) => {
-                const isActive = activeModule === m.id;
-                const done = m.written > 0 && m.read === m.written;
-                return (
-                  <li key={m.id}>
-                    <a
-                      href={`#${m.id}`}
-                      aria-current={isActive ? 'location' : undefined}
-                      className={`flex items-center gap-3 rounded-btn px-2 py-2 text-[0.92rem] transition-colors ${
-                        isActive ? 'bg-elevated shadow-paper' : 'hover:bg-elevated/70'
-                      }`}
-                    >
-                      <span
-                        className={`grid size-7 shrink-0 place-items-center rounded-full font-mono text-[0.7rem] ${TONES[m.tone].panel} ${TONES[m.tone].ink}`}
-                      >
-                        {done ? '✓' : pad(i + 1)}
-                      </span>
-                      <span className="min-w-0 flex-1 leading-snug">{m.name}</span>
-                      <span
-                        className={`font-mono text-[0.7rem] tabular-nums ${done ? 'text-success' : 'text-muted'}`}
-                      >
-                        {m.written === 0 ? 'soon' : `${m.read}/${m.written}`}
-                        <span className="sr-only"> steps read</span>
-                      </span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </nav>
-
-        {/* ── The path ─────────────────────────────────────── */}
-        <div ref={listRef} className="min-w-0 space-y-16">
-          {modules.map((m, gi) => (
-            <section
-              key={m.id}
-              id={m.id}
-              aria-labelledby={`${m.id}-title`}
-              className="scroll-mt-32 lg:scroll-mt-24"
-            >
-              <div
-                data-reveal
-                className="mb-9 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-b border-dashed border-border pb-4"
+            {modules.map((m, i) => (
+              <a
+                key={m.id}
+                href={`#${m.id}`}
+                aria-current={activeModule === m.id ? 'location' : undefined}
+                className={`flex shrink-0 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-sm whitespace-nowrap transition-colors ${
+                  activeModule === m.id ? 'bg-ink text-on-ink' : 'bg-elevated/80 text-text'
+                }`}
               >
                 <span
-                  className={`shrink-0 rounded-full px-3 py-1 font-mono text-xs whitespace-nowrap ${TONES[m.tone].panel} ${TONES[m.tone].ink}`}
+                  className={`grid size-6 place-items-center rounded-full font-mono text-[0.65rem] ${TONES[m.tone].panel} ${TONES[m.tone].ink}`}
                 >
-                  Module {pad(gi + 1)}
+                  {pad(i + 1)}
                 </span>
-                <h2 id={`${m.id}-title`} className="text-2xl font-semibold sm:text-3xl">
-                  {m.name}
-                </h2>
-                <span className="ml-auto font-mono text-xs text-muted">
-                  {m.written === 0 ? 'coming soon' : `${m.read} of ${m.written} read`}
-                </span>
-              </div>
+                {m.name}
+              </a>
+            ))}
+          </nav>
 
-              <SnakePath
-                steps={m.steps}
-                cols={cols}
-                tone={m.tone}
-                visited={(slug) => wasVisited(history, track, slug)}
-                upNextSlug={upNext?.slug}
-              />
-            </section>
-          ))}
-        </div>
-      </div>
+          <div className="mt-8 grid gap-10 lg:mt-12 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]">
+            {/* Wide screens: a sticky glass list of modules beside the path. The one
+                you're reading is highlighted; each shows how many steps you've read. */}
+            <nav aria-label="Modules" className="hidden lg:block">
+              <div className="glass thin-scroll sticky top-24 max-h-[calc(100dvh-7.5rem)] overflow-y-auto rounded-note p-3">
+                <p className="px-2 pt-1 pb-2 font-mono text-xs tracking-wider text-muted uppercase">
+                  Modules
+                </p>
+                <ol className="space-y-1">
+                  {modules.map((m, i) => {
+                    const isActive = activeModule === m.id;
+                    const done = m.written > 0 && m.read === m.written;
+                    return (
+                      <li key={m.id}>
+                        <a
+                          href={`#${m.id}`}
+                          aria-current={isActive ? 'location' : undefined}
+                          className={`flex items-center gap-3 rounded-btn px-2 py-2 text-[0.92rem] transition-colors ${
+                            isActive ? 'bg-elevated shadow-paper' : 'hover:bg-elevated/70'
+                          }`}
+                        >
+                          <span
+                            className={`grid size-7 shrink-0 place-items-center rounded-full font-mono text-[0.7rem] ${TONES[m.tone].panel} ${TONES[m.tone].ink}`}
+                          >
+                            {done ? '✓' : pad(i + 1)}
+                          </span>
+                          <span className="min-w-0 flex-1 leading-snug">{m.name}</span>
+                          <span
+                            className={`font-mono text-[0.7rem] tabular-nums ${done ? 'text-success' : 'text-muted'}`}
+                          >
+                            {m.written === 0 ? 'soon' : `${m.read}/${m.written}`}
+                            <span className="sr-only"> steps read</span>
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </nav>
+
+            {/* ── The path ─────────────────────────────────────── */}
+            <div ref={listRef} className="min-w-0 space-y-16">
+              {modules.map((m, gi) => (
+                <section
+                  key={m.id}
+                  id={m.id}
+                  aria-labelledby={`${m.id}-title`}
+                  className="scroll-mt-32 lg:scroll-mt-24"
+                >
+                  <div
+                    data-reveal
+                    className="mb-9 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-b border-dashed border-border pb-4"
+                  >
+                    <span
+                      className={`shrink-0 rounded-full px-3 py-1 font-mono text-xs whitespace-nowrap ${TONES[m.tone].panel} ${TONES[m.tone].ink}`}
+                    >
+                      Module {pad(gi + 1)}
+                    </span>
+                    <h2 id={`${m.id}-title`} className="text-2xl font-semibold sm:text-3xl">
+                      {m.name}
+                    </h2>
+                    <span className="ml-auto font-mono text-xs text-muted">
+                      {m.written === 0 ? 'coming soon' : `${m.read} of ${m.written} read`}
+                    </span>
+                  </div>
+
+                  <SnakePath
+                    steps={m.steps}
+                    cols={cols}
+                    tone={m.tone}
+                    visited={(slug) => wasVisited(history, track, slug)}
+                    upNextSlug={upNext?.slug}
+                  />
+                </section>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </div>
+  );
+}
+
+/**
+ * Path / Map switch: two buttons, the pressed one filled. `aria-pressed` tells
+ * screen readers which view is on.
+ */
+function ViewSwitch({
+  view,
+  onChange,
+}: {
+  view: 'path' | 'map';
+  onChange: (v: 'path' | 'map') => void;
+}) {
+  const options = [
+    { id: 'path', label: 'Path', hint: 'step by step' },
+    { id: 'map', label: 'Map', hint: 'everything at once' },
+  ] as const;
+  return (
+    <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div role="group" aria-label="View" className="glass inline-flex rounded-full p-1">
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={view === o.id}
+            onClick={() => onChange(o.id)}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+              view === o.id ? 'bg-ink text-on-ink' : 'text-muted hover:text-text'
+            }`}
+          >
+            {o.id === 'path' ? <PathIcon /> : <MapIcon />}
+            {o.label}
+          </button>
+        ))}
+      </div>
+      <p className="text-sm text-muted">
+        {view === 'map'
+          ? 'The whole path at a glance. Click a note to open it.'
+          : 'Module by module, with a summary of each step.'}
+      </p>
+    </div>
+  );
+}
+
+function PathIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      aria-hidden="true"
+    >
+      <path d="M2 4h9a2 2 0 010 4H5a2 2 0 000 4h9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function MapIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      aria-hidden="true"
+    >
+      <rect x="6" y="1.5" width="4" height="3" rx="1" />
+      <rect x="1.5" y="11.5" width="4" height="3" rx="1" />
+      <rect x="10.5" y="11.5" width="4" height="3" rx="1" />
+      <path d="M8 4.5V8M3.5 11.5V8h9v3.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 

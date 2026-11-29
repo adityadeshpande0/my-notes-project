@@ -23,6 +23,7 @@ export function PinnedNote({
   badge,
   footer,
   onClick,
+  size = 'md',
   className = '',
 }: {
   tone: Tone;
@@ -43,8 +44,11 @@ export function PinnedNote({
   /** A row pinned to the bottom of the panel, so notes in a row line up. */
   footer?: ReactNode;
   onClick?: () => void;
+  /** 'sm' is a compact note (smaller number, title and padding) for maps and trees. */
+  size?: 'md' | 'sm';
   className?: string;
 }) {
+  const sm = size === 'sm';
   const t = TONES[tone];
   const panel = planned ? 'border-2 border-dashed border-border bg-surface' : t.panel;
   const ink = planned ? 'text-muted' : t.ink;
@@ -54,16 +58,20 @@ export function PinnedNote({
   const body = (
     <>
       {!planned && fastener === 'pin' && (
-        <span aria-hidden="true" className={`paper-pin ${t.ink}`} />
+        <span aria-hidden="true" className={`paper-pin ${sm ? 'paper-pin--sm' : ''} ${t.ink}`} />
       )}
       {!planned && fastener === 'tape' && (
-        <span aria-hidden="true" className={`paper-tape ${t.ink}`} />
+        <span aria-hidden="true" className={`paper-tape ${sm ? 'paper-tape--sm' : ''} ${t.ink}`} />
       )}
-      <div className={`flex h-full flex-col rounded-[16px] p-5 sm:p-6 ${panel}`}>
+      <div
+        className={`flex h-full flex-col ${sm ? 'rounded-[12px] p-3' : 'rounded-[16px] p-5 sm:p-6'} ${panel}`}
+      >
         {(number || badge) && (
-          <div className="flex items-start justify-between gap-3">
+          <div className={`flex items-start justify-between ${sm ? 'gap-2' : 'gap-3'}`}>
             {number && (
-              <p className={`font-heading text-3xl leading-none font-medium tracking-tight ${ink}`}>
+              <p
+                className={`font-heading leading-none font-medium tracking-tight ${sm ? 'text-lg' : 'text-3xl'} ${ink}`}
+              >
                 {number}
               </p>
             )}
@@ -72,7 +80,7 @@ export function PinnedNote({
         )}
         {title && (
           <h3
-            className={`text-xl leading-snug ${planned ? 'text-muted' : 'text-text'} ${number || badge ? 'mt-4' : ''}`}
+            className={`leading-snug ${sm ? 'text-[0.85rem]' : 'text-xl'} ${planned ? 'text-muted' : 'text-text'} ${number || badge ? (sm ? 'mt-1.5' : 'mt-4') : ''}`}
           >
             {title}
           </h3>
@@ -83,7 +91,7 @@ export function PinnedNote({
     </>
   );
 
-  const classes = `paper-note relative block rounded-note p-2.5 ${
+  const classes = `paper-note relative block ${sm ? 'rounded-[16px] p-1.5' : 'rounded-note p-2.5'} ${
     planned ? 'bg-elevated/60' : 'bg-elevated shadow-paper'
   } ${active ? 'is-active' : ''} ${to ? 'group' : ''} ${className}`;
 
