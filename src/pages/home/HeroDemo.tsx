@@ -99,7 +99,8 @@ export function HeroDemo() {
       role="group"
       aria-label="Bubble sort demo. Space plays or pauses, arrow keys step."
       aria-roledescription="visualizer"
-      className="rounded-card border border-border bg-elevated"
+      // flex + h-full: the demo fills the height of its tile; the bars take the spare room.
+      className="flex h-full flex-col rounded-card border border-border bg-elevated"
     >
       {/* Title strip */}
       <div className="flex items-center justify-between border-b border-border px-4 py-2.5 font-mono text-xs text-muted">
@@ -112,8 +113,8 @@ export function HeroDemo() {
       </div>
 
       {/* Bars. Each bar is keyed by its value and slides to its position with a CSS transform. */}
-      <div className="px-4 pt-6 sm:px-6">
-        <div className="relative h-44 sm:h-52" aria-hidden="true">
+      <div className="flex min-h-0 flex-1 flex-col px-4 pt-5 sm:px-6">
+        <div className="relative min-h-32 flex-1 lg:min-h-36" aria-hidden="true">
           {input.map((value) => {
             const position = step.array.indexOf(value);
             const state = stateOf(position);
@@ -143,14 +144,14 @@ export function HeroDemo() {
 
       {/* Caption: what just happened, in words */}
       <p
-        className="mx-4 mt-4 min-h-[3em] border-l-2 border-accent-2 pl-3 text-[0.95rem] leading-snug sm:mx-6"
+        className="mx-4 mt-3 min-h-[3em] border-l-2 border-accent-2 pl-3 text-[0.95rem] leading-snug sm:mx-6"
         aria-live={playing ? 'off' : 'polite'}
       >
         {step.message}
       </p>
 
       {/* Pseudocode with the current line highlighted */}
-      <ol className="mx-4 mt-4 rounded-btn bg-surface py-2 font-mono text-[0.75rem] leading-6 sm:mx-6 sm:text-[0.8rem]">
+      <ol className="mx-4 mt-3 rounded-btn bg-surface py-2 font-mono text-[0.75rem] leading-6 sm:mx-6 sm:text-[0.8rem]">
         {bubbleSortPseudocode.map((line, i) => {
           const current = step.line === i + 1;
           return (
@@ -170,7 +171,7 @@ export function HeroDemo() {
       </ol>
 
       {/* Controls */}
-      <div className="mt-4 flex items-center gap-1.5 border-t border-border px-3 py-2.5 sm:px-4">
+      <div className="mt-3 flex items-center gap-1.5 border-t border-border px-3 py-2.5 sm:px-4">
         <IconButton label="Previous step" onClick={() => stepBy(-1)} disabled={index === 0}>
           <path d="M15 6l-6 6 6 6" />
         </IconButton>
@@ -222,7 +223,7 @@ function IconButton({
       title={label}
       className={`grid size-8 place-items-center rounded-btn transition-colors disabled:opacity-35 ${
         primary
-          ? 'bg-accent text-bg hover:opacity-90'
+          ? 'bg-accent text-on-accent hover:opacity-90'
           : 'text-muted hover:bg-surface hover:text-text'
       }`}
     >

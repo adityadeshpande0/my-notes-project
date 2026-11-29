@@ -5,7 +5,8 @@ import { allOutlines } from '../../lib/curriculum';
 import { TRACKS } from '../../lib/types';
 
 const OUTLINES = allOutlines(topics);
-const MAX_TAGS = 4;
+// Three tags keeps the cards a similar height, so a row of them fits on one screen.
+const MAX_TAGS = 3;
 
 /**
  * The home page's collections: one card per collection, in its own colour,

@@ -9,7 +9,7 @@ import { topics } from '../lib/content';
 import { allOutlines } from '../lib/curriculum';
 import { useReveal } from '../lib/hooks';
 import { topicsForTrack } from '../lib/topics';
-import { TRACK_IDS, TRACKS } from '../lib/types';
+import { TRACK_IDS } from '../lib/types';
 import { ContentsIndex } from './home/ContentsIndex';
 import { HeroDemo } from './home/HeroDemo';
 import { NoteAnatomy } from './home/NoteAnatomy';
@@ -68,6 +68,8 @@ const SPECS: [string, string][] = [
 ];
 
 // Newest first. Add a line whenever something worth mentioning ships.
+// Only the newest few are shown, so the section fits on one screen.
+const LOG_SHOWN = 4;
 const LOG = [
   {
     date: '22 Nov 2026',
@@ -99,24 +101,30 @@ export function HomePage() {
 
   return (
     <div ref={pageRef} className="space-y-24 sm:space-y-32">
-      {/* ── Hero: headline, then a bento of bold tiles ───────── */}
-      <section aria-labelledby="hero-heading" className="relative">
-        <div className="relative grid gap-x-12 gap-y-6 lg:grid-cols-12 lg:items-end">
-          <HandArrow />
-          <div className="lg:col-span-7">
-            <p
-              className="stagger inline-flex rounded-full bg-elevated px-3 py-1 font-mono text-xs text-muted shadow-paper"
-              style={order(0)}
-            >
-              a visual notebook for code
-            </p>
-            {/* Each word is its own span so they can rise in one after another. */}
-            <h1
-              id="hero-heading"
-              className="mt-5 text-[2.6rem] leading-[1.04] font-semibold tracking-tight sm:text-6xl lg:text-[4.25rem] xl:text-[5rem]"
-            >
-              <Word i={1}>Notes</Word> <Word i={2}>you</Word> <Word i={3}>can</Word>{' '}
-              <Word i={4}>press</Word>{' '}
+      {/* ── Hero: fits in one screen on laptops and desktops ──
+          Left: what this is + the one main action, with two small proof tiles under it.
+          Right: the live demo, the thing that makes the promise real.
+          Reading order follows a "Z": headline → demo → button → tiles. */}
+      <section
+        aria-labelledby="hero-heading"
+        className="relative grid gap-4 lg:-mt-4 lg:grid-cols-12 lg:gap-6"
+      >
+        <div className="flex flex-col lg:col-span-6 lg:row-start-1">
+          <p
+            className="stagger inline-flex w-fit rounded-full bg-elevated px-3 py-1 font-mono text-xs text-muted shadow-paper"
+            style={order(0)}
+          >
+            a visual notebook for code
+          </p>
+          {/* Each word is its own span so they can rise in one after another. */}
+          <h1
+            id="hero-heading"
+            className="mt-4 text-[2.6rem] leading-[1.04] font-semibold tracking-tight sm:text-[3.4rem] lg:text-[3.6rem] xl:text-[4.4rem]"
+          >
+            <Word i={1}>Notes</Word> <Word i={2}>you</Word> <Word i={3}>can</Word>{' '}
+            <Word i={4}>press</Word>{' '}
+            {/* "play on." never splits, so "on." can't end up alone on a line. */}
+            <span className="whitespace-nowrap">
               <span
                 style={order(5)}
                 className="key-pop inline-flex translate-y-[-0.08em] items-center gap-[0.25em] rounded-full bg-lime px-[0.4em] py-[0.04em] align-middle text-[0.62em] font-semibold text-on-lime"
@@ -127,108 +135,84 @@ export function HomePage() {
                 play
               </span>{' '}
               <Word i={6}>on.</Word>
-            </h1>
-          </div>
-
-          <div className="lg:col-span-5 lg:pb-3">
-            <p
-              style={order(6)}
-              className="stagger max-w-[32rem] text-lg leading-relaxed text-muted"
+            </span>
+          </h1>
+          <p
+            style={order(6)}
+            className="stagger mt-5 max-w-[34rem] text-lg leading-relaxed text-muted"
+          >
+            Visual notes on how computers work, JavaScript, DSA and React. Run each idea, pause it,
+            step through it, then check yourself.
+          </p>
+          <div
+            style={order(7)}
+            className="stagger mt-6 flex flex-wrap items-center gap-x-6 gap-y-4"
+          >
+            {firstNote && (
+              <PrimaryLink to={`/${firstNote.track}/${firstNote.slug}`}>
+                Start with {firstNoteLabel}
+              </PrimaryLink>
+            )}
+            <a
+              href="#how-it-works"
+              className="font-medium text-muted underline-offset-4 hover:text-text hover:underline"
             >
-              Visual notes on how computers work, JavaScript, DSA and React. Run each idea, pause
-              it, step through it, then check yourself.
-            </p>
-            <div
-              style={order(7)}
-              className="stagger mt-7 flex flex-wrap items-center gap-x-6 gap-y-4"
-            >
-              {firstNote && (
-                <PrimaryLink to={`/${firstNote.track}/${firstNote.slug}`}>
-                  Start with {firstNoteLabel}
-                </PrimaryLink>
-              )}
-              <a
-                href="#how-it-works"
-                className="font-medium text-muted underline-offset-4 hover:text-text hover:underline"
-              >
-                How it works
-              </a>
-            </div>
+              How it works
+            </a>
           </div>
         </div>
 
-        <div className="relative mt-10 grid gap-4 lg:mt-16 lg:grid-cols-12 lg:gap-5">
-          <Bento
-            tone="accent"
-            swirl
-            style={order(4)}
-            className="stagger-pop lg:col-span-7 lg:row-span-2"
-          >
-            <div>
-              <ul className="flex flex-wrap gap-2 text-sm">
-                <li className="rounded-full bg-on-accent px-3 py-1 text-accent">Live demo</li>
-                <li className="rounded-full bg-on-accent px-3 py-1 text-accent">
-                  Space pauses, arrows step
-                </li>
-              </ul>
-              <h2 className="mt-6 max-w-[28rem] text-3xl leading-tight sm:text-4xl">
-                Watch bubble sort decide, one comparison at a time
-              </h2>
-              <div className="mt-7 text-text">
-                <HeroDemo />
-              </div>
+        {/* The live demo in the purple tile. On wide screens it stretches to the
+            height of the left column, and the bars take the extra room. */}
+        <Bento
+          tone="accent"
+          swirl
+          compact
+          style={order(4)}
+          className="stagger-pop lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1"
+        >
+          <div className="flex h-full flex-col">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <span className="rounded-full bg-on-accent px-3 py-0.5 font-medium text-accent">
+                Live demo
+              </span>
+              <span className="opacity-85">
+                Bubble sort, one comparison at a time. Space pauses, arrows step.
+              </span>
+            </p>
+            <div className="mt-4 flex-1 text-text">
+              <HeroDemo />
             </div>
+          </div>
+        </Bento>
+        {/* Two small proof tiles. On phones and tablets they come after the demo
+          (the demo matters more); on wide screens they sit under the text,
+          pinned to the bottom so their edge lines up with the demo's. */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6 lg:row-start-2 lg:self-end lg:pt-3">
+          <Bento tone="lime" compact style={order(8)} className="stagger">
+            <a href="#contents" className="group flex h-full flex-col">
+              <p className="font-heading text-6xl leading-none font-semibold tracking-tight">
+                {WRITTEN}
+              </p>
+              <p className="mt-2 font-semibold">notes ready to read</p>
+              <p className="mt-0.5 text-sm text-on-lime/70">{PLANNED} more on the way, all free</p>
+              <span className="mt-auto pt-3 text-sm font-medium group-hover:underline">
+                Browse the collections <span aria-hidden="true">→</span>
+              </span>
+            </a>
           </Bento>
-
-          <Bento tone="lime" style={order(8)} className="stagger lg:col-span-5">
-            <div className="flex h-full flex-col gap-6">
-              <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-                <p className="font-heading text-7xl leading-none font-semibold tracking-tight sm:text-8xl">
-                  {WRITTEN}
-                </p>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xl font-semibold">notes ready to read</p>
-                  <p className="mt-1 text-on-lime/70">{PLANNED} more on the way, all free.</p>
-                </div>
-              </div>
-              {/* How far along each collection is: a thin bar per collection. */}
-              <ul className="mt-auto space-y-2.5 text-sm">
-                {OUTLINES.map((o) => (
-                  <li key={o.track}>
-                    <a href="#contents" className="group block">
-                      <span className="flex justify-between gap-4">
-                        <span className="font-medium group-hover:underline">
-                          {TRACKS[o.track].name}
-                        </span>
-                        <span className="font-mono text-xs text-on-lime/70">
-                          {o.written}/{o.total}
-                        </span>
-                      </span>
-                      <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-on-lime/15">
-                        <span
-                          className="block h-full rounded-full bg-on-lime"
-                          style={{ width: `${(o.written / Math.max(o.total, 1)) * 100}%` }}
-                        />
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Bento>
-
-          <Bento tone="ink" style={order(9)} className="stagger lg:col-span-5">
+          <Bento tone="ink" compact style={order(9)} className="stagger">
             <figure className="flex h-full flex-col">
-              <svg viewBox="0 0 48 36" className="h-8 w-11 opacity-40" aria-hidden="true">
+              <svg viewBox="0 0 48 36" className="h-6 w-8 opacity-40" aria-hidden="true">
                 <path
                   d="M0 36V20C0 8 6 1 18 0v8c-6 1-9 5-9 12h9v16H0zm28 0V20c0-12 6-19 18-20v8c-6 1-9 5-9 12h9v16H28z"
                   fill="currentColor"
                 />
               </svg>
-              <blockquote className="mt-4 text-xl leading-snug sm:text-2xl">
+              <blockquote className="mt-3 text-lg leading-snug">
                 The idea clicks first. The code makes sense after.
               </blockquote>
-              <figcaption className="mt-auto pt-6 font-mono text-xs opacity-60">
+              <figcaption className="mt-auto pt-3 font-mono text-xs opacity-60">
                 the one rule every note follows
               </figcaption>
             </figure>
@@ -318,7 +302,7 @@ export function HomePage() {
           <div data-reveal className="pt-3">
             <PinnedNote tone="sun" fastener="pin" tilt={1.5} title="Notebook log">
               <ol className="mt-3 space-y-3.5 border-l border-note-sun-ink/30">
-                {LOG.map((entry, i) => (
+                {LOG.slice(0, LOG_SHOWN).map((entry, i) => (
                   <li key={i} className="relative pl-4">
                     <span
                       aria-hidden="true"
@@ -432,24 +416,5 @@ function Section({
       </div>
       {children}
     </section>
-  );
-}
-
-/** A hand-drawn lime arrow from the headline down to the demo (wide screens only). */
-function HandArrow() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 220 110"
-      className="pointer-events-none absolute -bottom-[5.5rem] left-[42%] z-10 hidden h-24 w-52 text-lime lg:block"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M210 8c-40 2-60 30-30 40s10 40-60 30S40 70 20 96" />
-      <path d="M14 70l6 28 26-12" />
-    </svg>
   );
 }
