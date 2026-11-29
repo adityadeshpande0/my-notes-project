@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { topics } from '../../lib/content';
 import { pathFor } from '../../lib/curriculum';
 import { TRACKS, type Track } from '../../lib/types';
+import { TONES, TRACK_TONES } from '../../components/tones';
 import { TableOfContents, type Heading } from './TableOfContents';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -33,11 +34,15 @@ export function PathNav({
       </Link>
 
       {step && (
-        <div className="mb-6">
-          <p className="font-mono text-[0.7rem] tracking-wider text-muted uppercase">
-            Step {pad(step.step)} of {pad(path.length)} · {step.group}
+        // Where you are, as a small pastel card in the collection's colour.
+        <div className={`mb-7 rounded-[16px] p-4 ${TONES[TRACK_TONES[track]].panel}`}>
+          <p
+            className={`font-mono text-[0.7rem] tracking-wider uppercase ${TONES[TRACK_TONES[track]].ink}`}
+          >
+            Step {pad(step.step)} of {pad(path.length)}
           </p>
           <p className="mt-1.5 font-heading text-lg leading-snug">{step.title}</p>
+          <p className="mt-1 text-xs text-muted">{step.group}</p>
         </div>
       )}
 

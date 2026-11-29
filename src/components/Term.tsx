@@ -119,7 +119,7 @@ export function Term({ id, tip, children }: { id?: string; tip?: string; childre
       {open && (
         <span
           ref={cardRef}
-          className="term-card fixed top-0 left-0 z-50 block w-[min(21rem,calc(100vw-2rem))] rounded-card border border-border bg-elevated p-4 text-left shadow-[0_12px_40px_-12px_rgb(0_0_0/0.45)]"
+          className="term-card fixed top-0 left-0 z-50 block w-[min(21rem,calc(100vw-2rem))] rounded-card border border-border/60 bg-elevated p-4 text-left shadow-paper-lift"
         >
           {entry && (
             <span className="mb-1 block font-heading text-[0.95rem] font-semibold text-text">

@@ -70,6 +70,11 @@ JetBrains Mono (code/data). Radius: `rounded-card` 18px, `rounded-btn` 12px, `ro
 - `tones.ts`: the pastel tones as full class names (`TONES`), `toneAt(i)`, and `TRACK_TONES` (each
   collection keeps one colour everywhere).
 
+Where they're used: home (bento hero, explore cards), collection pages (lime progress tile, modules
+in `toneAt(i)` colours, steps as pinned notes), note pages (title tile in the collection's colour,
+`Callout` as a taped sticky note, "what's next" as taped notes). Visualizer cards (`.viz`) are paper
+cards with pill buttons; module colours match between collection pages and menus.
+
 ## Visualizer pattern
 
 `algorithm (pure generator yielding Steps)` → `useStepper(steps)` → `Renderer (2D or 3D)`.

@@ -9,7 +9,10 @@ import {
 } from 'react';
 import { Link, useParams } from 'react-router';
 import type { MDXProps } from 'mdx/types';
+import { Card } from '../components/Card';
 import { Chip } from '../components/Chip';
+import { PinnedNote } from '../components/PinnedNote';
+import { TONES, TRACK_TONES } from '../components/tones';
 import { LevelChip } from '../components/LevelChip';
 import { mdxComponents } from '../components/mdx-components';
 import { getNote, getTopic, topics } from '../lib/content';
@@ -80,8 +83,11 @@ function TopicLayout({ topic, Note }: { topic: TopicMeta; Note: ComponentType<MD
 
         {/* ── Middle: the note ─────────────────────────────── */}
         <article ref={articleRef} className="min-w-0">
-          <header className="mb-12 border-b border-border pb-10">
-            <nav aria-label="Breadcrumb" className="mb-6 font-mono text-xs text-muted lg:hidden">
+          {/* The note's title card: a big pastel tile in its collection's colour. */}
+          <header
+            className={`mb-12 rounded-bento p-6 sm:p-10 ${TONES[TRACK_TONES[topic.track]].panel}`}
+          >
+            <nav aria-label="Breadcrumb" className="mb-5 font-mono text-xs text-muted lg:hidden">
               <Link to={`/${topic.track}`} className="hover:text-text">
                 {trackName}
               </Link>
@@ -92,17 +98,27 @@ function TopicLayout({ topic, Note }: { topic: TopicMeta; Note: ComponentType<MD
                 </>
               )}
             </nav>
-            <p className="mb-4 font-mono text-xs text-muted">
-              {TRACKS[topic.track].short}
+            <p className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted">
               {current && (
-                <>
-                  {' '}
-                  · {current.group} · step {String(current.step).padStart(2, '0')}
-                </>
+                <span
+                  className={`rounded-full bg-elevated px-2.5 py-0.5 ${TONES[TRACK_TONES[topic.track]].ink}`}
+                >
+                  step {String(current.step).padStart(2, '0')}
+                </span>
               )}
-              {outline.minutes > 0 && <> · {outline.minutes} min read</>}
+              {/* Phones already show the collection and module in the breadcrumb above. */}
+              <span className="hidden lg:inline">
+                {TRACKS[topic.track].short}
+                {current && <> · {current.group}</>}
+              </span>
+              {outline.minutes > 0 && (
+                <span>
+                  <span className="hidden lg:inline">· </span>
+                  {outline.minutes} min read
+                </span>
+              )}
             </p>
-            <h1 className="max-w-[56rem] text-[2.5rem] leading-[1.08] tracking-tight sm:text-[3.25rem] 2xl:text-[3.75rem]">
+            <h1 className="max-w-[56rem] text-[2.4rem] leading-[1.06] font-semibold tracking-tight sm:text-[3.25rem] 2xl:text-[3.75rem]">
               {topic.title}
             </h1>
             {topic.summary && (
@@ -119,7 +135,7 @@ function TopicLayout({ topic, Note }: { topic: TopicMeta; Note: ComponentType<MD
 
           {/* Phones and tablets: the contents list folds away at the top. */}
           {outline.headings.length > 0 && (
-            <details className="group mb-10 rounded-card border border-border bg-elevated lg:hidden">
+            <details className="group mb-10 rounded-note bg-elevated shadow-paper lg:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3.5 font-mono text-xs tracking-wide text-muted uppercase">
                 On this page
                 <span className="transition-transform group-open:rotate-180" aria-hidden="true">
@@ -150,18 +166,22 @@ function TopicLayout({ topic, Note }: { topic: TopicMeta; Note: ComponentType<MD
         {/* ── Right: at a glance (wide screens) ────────────── */}
         <aside className="hidden 2xl:block" aria-label="At a glance">
           <div className="sticky top-24 space-y-8">
-            <dl className="divide-y divide-border rounded-card border border-border bg-elevated text-sm">
-              <GlanceRow label="Level">
-                <LevelChip level={topic.level} />
-              </GlanceRow>
-              {topic.complexity?.time && (
-                <GlanceRow label="Time">{topic.complexity.time}</GlanceRow>
-              )}
-              {topic.complexity?.space && (
-                <GlanceRow label="Space">{topic.complexity.space}</GlanceRow>
-              )}
-              {outline.minutes > 0 && <GlanceRow label="Reading">{outline.minutes} min</GlanceRow>}
-            </dl>
+            <Card className="p-0">
+              <dl className="divide-y divide-border text-sm">
+                <GlanceRow label="Level">
+                  <LevelChip level={topic.level} />
+                </GlanceRow>
+                {topic.complexity?.time && (
+                  <GlanceRow label="Time">{topic.complexity.time}</GlanceRow>
+                )}
+                {topic.complexity?.space && (
+                  <GlanceRow label="Space">{topic.complexity.space}</GlanceRow>
+                )}
+                {outline.minutes > 0 && (
+                  <GlanceRow label="Reading">{outline.minutes} min</GlanceRow>
+                )}
+              </dl>
+            </Card>
 
             {topic.tags.length > 0 && (
               <div>
@@ -256,69 +276,86 @@ function PathPager({
 }) {
   const pad = (n: number) => String(n).padStart(2, '0');
   const upcomingIsPlanned = upcoming && !upcoming.href;
+  const tone = TRACK_TONES[trackId];
   const ref = useRef<HTMLElement>(null);
   useFinishedReading(ref, trackId, slug, noteLoaded);
   const go = (to: string, direction: 'prev' | 'next' | 'track') => () =>
     track('path_nav_clicked', { track: trackId, from: slug, to, direction });
   return (
-    <nav ref={ref} aria-label="Learning path" className="mt-20 border-t border-border pt-10">
-      <p className="mb-4 font-mono text-xs tracking-wide text-muted uppercase">Continue the path</p>
+    <nav ref={ref} aria-label="Learning path" className="mt-24">
+      <p className="mb-3 font-mono text-xs tracking-wider text-muted uppercase">
+        #what&rsquo;s next
+      </p>
+      <h2 className="mb-10 text-3xl font-semibold tracking-tight">Continue the path</h2>
 
-      {upcomingIsPlanned && (
-        <div className="mb-4 rounded-card border border-dashed border-border p-5">
-          <p className="font-mono text-xs text-muted">
-            Next · step {pad(upcoming.step)} · {upcoming.group}
-          </p>
-          <p className="mt-1 font-heading text-lg font-semibold text-muted">{upcoming.title}</p>
-          <p className="mt-1 text-sm text-muted">
-            {upcoming.blurb && <>{upcoming.blurb} </>}Coming soon.
-          </p>
+      {/* Taped notes, like a board of what's next. */}
+      <div
+        className={`grid items-start gap-8 ${prev || upcomingIsPlanned ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]' : ''}`}
+      >
+        <div className="space-y-8">
+          {prev && (
+            <PinnedNote
+              to={prev.href}
+              onClick={go(prev.slug, 'prev')}
+              tone="blue"
+              fastener="tape"
+              tilt={-1.2}
+              number={`← ${pad(prev.step)}`}
+              title={prev.title}
+            >
+              <span className="text-sm">Previous step</span>
+            </PinnedNote>
+          )}
+          {upcomingIsPlanned && (
+            <PinnedNote
+              planned
+              tone={tone}
+              number={pad(upcoming.step)}
+              title={upcoming.title}
+              badge={
+                <span className="rounded-full border border-dashed border-muted/60 px-2.5 py-0.5 font-mono text-[0.7rem]">
+                  coming soon
+                </span>
+              }
+            >
+              {upcoming.blurb && <span className="text-sm">{upcoming.blurb}</span>}
+            </PinnedNote>
+          )}
         </div>
-      )}
 
-      <div className={`grid gap-4 ${prev ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]' : ''}`}>
-        {prev ? (
-          <Link
-            to={prev.href!}
-            onClick={go(prev.slug, 'prev')}
-            className="group rounded-card border border-border p-5 transition-colors hover:border-accent/60 hover:bg-elevated"
-          >
-            <span className="block font-mono text-xs text-muted">
-              ← Previous · step {pad(prev.step)}
-            </span>
-            <span className="mt-1 block font-heading text-lg font-semibold group-hover:text-accent">
-              {prev.title}
-            </span>
-          </Link>
-        ) : null}
         {next ? (
-          <Link
-            to={next.href!}
+          <PinnedNote
+            to={next.href}
             onClick={go(next.slug, 'next')}
-            className="group rounded-card border border-accent-2/60 bg-elevated p-5 shadow-glow transition-[border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-accent-2 sm:p-6"
+            tone={tone}
+            fastener="tape"
+            tilt={1}
+            number={`${pad(next.step)} →`}
+            title={next.title}
+            badge={
+              <span className="rounded-full bg-accent-2 px-2.5 py-0.5 font-mono text-xs text-bg">
+                {upcomingIsPlanned ? 'next ready step' : 'next step'}
+              </span>
+            }
+            footer={
+              <span className="font-mono text-xs text-muted">
+                {next.group} · step {pad(next.step)}
+              </span>
+            }
           >
-            <span className="block font-mono text-xs text-accent-2">
-              {upcomingIsPlanned ? 'Next ready step' : 'Next step'} · step {pad(next.step)} ·{' '}
-              {next.group} →
-            </span>
-            <span className="mt-1.5 block font-heading text-xl font-semibold group-hover:text-accent">
-              {next.title}
-            </span>
-            {next.summary && <span className="mt-2 block text-sm text-muted">{next.summary}</span>}
-          </Link>
+            {next.summary && <span className="text-sm">{next.summary}</span>}
+          </PinnedNote>
         ) : (
-          <Link
+          <PinnedNote
             to={`/${trackId}`}
             onClick={go(trackId, 'track')}
-            className="group rounded-card border border-border bg-elevated p-5 transition-colors hover:border-accent/60 sm:p-6"
+            tone={tone}
+            fastener="tape"
+            tilt={1}
+            title={`See the whole ${TRACKS[trackId].name} path →`}
           >
-            <span className="block font-mono text-xs text-muted">
-              You&rsquo;re at the newest step
-            </span>
-            <span className="mt-1.5 block font-heading text-xl font-semibold group-hover:text-accent">
-              See the whole {TRACKS[trackId].name} path →
-            </span>
-          </Link>
+            <span className="text-sm">You&rsquo;re at the newest step.</span>
+          </PinnedNote>
         )}
       </div>
     </nav>

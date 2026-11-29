@@ -48,13 +48,13 @@ export function CodeBlock({ children, className = '', style, ...rest }: Componen
   };
 
   return (
-    <div className="not-prose my-8 overflow-hidden rounded-card border border-border bg-surface">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2 font-mono text-xs text-muted">
+    <div className="not-prose my-8 overflow-hidden rounded-note border border-border/60 bg-surface shadow-paper">
+      <div className="flex items-center justify-between border-b border-border bg-elevated px-4 py-2.5 font-mono text-xs text-muted">
         <span>{lang ? (LANGUAGES[lang] ?? lang) : 'Code'}</span>
         <button
           type="button"
           onClick={copy}
-          className="rounded-md px-2 py-0.5 transition-colors hover:bg-elevated hover:text-text"
+          className="rounded-full px-2.5 py-0.5 transition-colors hover:bg-surface hover:text-text"
           aria-live="polite"
         >
           {copied ? 'Copied ✓' : 'Copy'}

@@ -7,11 +7,12 @@
 .viz {
   margin: 2.25rem 0;
   padding: 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  /* A paper card: soft shadow, big rounded corners (the site's card system). */
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-radius: var(--radius-note);
   background: var(--bg-elevated);
   color: var(--text);
-  box-shadow: var(--glow);
+  box-shadow: var(--paper);
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.55;
@@ -40,7 +41,7 @@
   height: 8px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--accent-2);
+  background: var(--accent);
 }
 .viz-sub {
   margin: 0 0 1rem;
@@ -66,8 +67,8 @@
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  border-radius: 10px;
-  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
   cursor: pointer;
   font: inherit;
   font-size: 0.85rem;
@@ -94,7 +95,7 @@
   min-width: 5.5rem;
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
   font-weight: 600;
 }
 .viz-btn--icon {
@@ -171,7 +172,7 @@
   padding: 0.75rem 0.9rem;
   min-height: 3.2rem;
   border-left: 3px solid var(--accent-2);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--surface);
 }
 .viz-caption strong {
@@ -189,7 +190,7 @@
 .viz-panel {
   padding: 0.75rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--bg);
 }
 .viz-label {
@@ -312,7 +313,7 @@
   margin-bottom: 1rem;
   padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--bg);
 }
 .viz-seg-btn {
@@ -456,4 +457,52 @@
   from {
     transform: scale(1.5);
   }
+}
+
+/*
+ * Plain sliders inside visuals (any <input type="range"> except the step
+ * progress bar): a soft track and a round thumb in the theme's colours,
+ * instead of the browser's default, which can draw a heavy dark track.
+ * `:where()` keeps these rules weak, so a visualizer's own slider styles win.
+ */
+:where(.viz) :where(input[type='range']:not(.viz-progress)) {
+  appearance: none;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+:where(.viz) :where(input[type='range']:not(.viz-progress))::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+:where(.viz) :where(input[type='range']:not(.viz-progress))::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 3px solid var(--bg-elevated);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+:where(.viz) :where(input[type='range']:not(.viz-progress))::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+:where(.viz) :where(input[type='range']:not(.viz-progress))::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+:where(.viz) :where(input[type='range']:not(.viz-progress))::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--bg-elevated);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
 }
