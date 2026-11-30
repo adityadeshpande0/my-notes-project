@@ -75,8 +75,9 @@ glows, `--glow-1` = collection ink) behind it inside an `isolate` wrapper so the
 - `TreeMap`: a tree of notes (root → branches → leaves) with dashed lines drawn in CSS (`.map-*`);
   top-down from xl, rows from md, a file tree on phones. Used by the collection Map view.
 - Home collections (`pages/home/CollectionsMindMap.tsx`): a mind map with curved, coloured SVG lines
-  measured from the laid-out notes (`useLayoutEffect` + `ResizeObserver`). Only collections show;
-  hover / click / tap one to expand its modules.
+  measured from the laid-out notes (`useLayoutEffect` + `ResizeObserver`). It plays a tour by itself
+  (each collection opens in turn, modules and lines appearing one by one) with a Pause button; it
+  waits off screen / tab hidden, stops when a collection is clicked, and is off with reduced motion.
 - `tones.ts`: the pastel tones as full class names (`TONES`), `toneAt(i)`, and `TRACK_TONES` (each
   collection keeps one colour everywhere).
 
